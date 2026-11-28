@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { SHAPES, describeKey, noteFor } from '../public/keysmash/keys.js';
+import { EMOJI, describeKey, noteFor } from '../public/keysmash/keys.js';
 
 test('letters print as capitals, whatever Shift and Caps Lock are doing', () => {
   assert.deepEqual(describeKey('a'), { kind: 'char', text: 'A' });
@@ -26,19 +26,26 @@ test('editing keys do what they do on a typewriter', () => {
   assert.deepEqual(describeKey('Delete'), { kind: 'erase' });
 });
 
-test('arrow keys print an arrow pointing their way', () => {
-  assert.deepEqual(describeKey('ArrowUp'), { kind: 'arrow', dir: 'up' });
-  assert.deepEqual(describeKey('ArrowRight'), { kind: 'arrow', dir: 'right' });
-  assert.deepEqual(describeKey('ArrowDown'), { kind: 'arrow', dir: 'down' });
-  assert.deepEqual(describeKey('ArrowLeft'), { kind: 'arrow', dir: 'left' });
+test('every other key prints an emoji, so no key is a dud', () => {
+  const keys = ['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab', 'Escape',
+    'ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft', 'F5', 'F12', 'Home',
+    'PageDown', 'AudioVolumeUp', 'Dead', 'Unidentified', ''];
+  for (const key of keys) {
+    assert.deepEqual(describeKey(key), { kind: 'emoji' }, key);
+  }
 });
 
-test('every other key prints a shape, so no key is a dud', () => {
-  const keys = ['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab', 'Escape',
-    'F5', 'F12', 'Home', 'PageDown', 'AudioVolumeUp', 'Dead', 'Unidentified', ''];
-  for (const key of keys) {
-    assert.deepEqual(describeKey(key), { kind: 'shape' }, key);
+test('every emoji is one code point that is drawn in colour by default', () => {
+  // Text-style symbols such as U+2764 need a variation selector to show in
+  // colour, and sequences can fall apart into several glyphs on older systems.
+  for (const emoji of EMOJI) {
+    assert.match(emoji, /^\p{Emoji_Presentation}$/u, `${emoji} (${[...emoji].length} code points)`);
   }
+});
+
+test('there are plenty of emoji and none is listed twice', () => {
+  assert.ok(EMOJI.length >= 40, `only ${EMOJI.length}`);
+  assert.equal(new Set(EMOJI).size, EMOJI.length);
 });
 
 test('a key always plays the same note, from the pentatonic scale', () => {
@@ -64,10 +71,10 @@ test('without a key position, the character picks the note', () => {
   assert.notEqual(noteFor('', 'k'), noteFor('', 'l'));
 });
 
-test('shape names match the symbols in the page', async () => {
+test('the drawn marks have their symbols in the page', async () => {
   const { readFile } = await import('node:fs/promises');
   const html = await readFile(new URL('../public/keysmash/index.html', import.meta.url), 'utf8');
-  for (const shape of [...SHAPES, 'arrow', 'return', 'dot']) {
-    assert.ok(html.includes(`id="shape-${shape}"`), `missing symbol for ${shape}`);
+  for (const mark of ['return', 'dot']) {
+    assert.ok(html.includes(`id="mark-${mark}"`), `missing symbol for ${mark}`);
   }
 });

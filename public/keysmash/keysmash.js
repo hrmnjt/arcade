@@ -1,4 +1,4 @@
-import { SHAPES, describeKey, noteFor } from './keys.js';
+import { EMOJI, describeKey, noteFor } from './keys.js';
 import * as sound from './sound.js';
 
 const HUES = 8; // .hue-1 to .hue-8 in base.css
@@ -16,7 +16,7 @@ const fullscreenButton = document.getElementById('fullscreen');
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 let hue = Math.floor(Math.random() * HUES);
-let lastShape = '';
+let lastEmoji = '';
 let lastRepeatAt = 0;
 let slide = null;
 let pointerAt = { x: -1, y: -1 };
@@ -75,31 +75,28 @@ function makeCell(item) {
   glyph.style.setProperty('--tilt', `${(Math.random() * 12 - 6).toFixed(1)}deg`);
 
   if (item.kind === 'char') glyph.textContent = item.text;
-  else if (item.kind === 'space') glyph.append(icon('dot'));
-  else if (item.kind === 'return') glyph.append(icon('return'));
-  else if (item.kind === 'arrow') glyph.append(icon('arrow', `point-${item.dir}`));
-  else glyph.append(icon(nextShape()));
+  else if (item.kind === 'emoji') glyph.textContent = nextEmoji();
+  else glyph.append(icon(item.kind === 'space' ? 'dot' : 'return'));
 
   cell.append(glyph);
   return cell;
 }
 
-function icon(name, className = '') {
+function icon(name) {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 100 100');
   svg.setAttribute('aria-hidden', 'true');
-  if (className) svg.classList.add(className);
   const use = document.createElementNS(SVG_NS, 'use');
-  use.setAttribute('href', `#shape-${name}`);
+  use.setAttribute('href', `#mark-${name}`);
   svg.append(use);
   return svg;
 }
 
-// Random, but never the same shape twice in a row.
-function nextShape() {
-  const choices = SHAPES.filter((shape) => shape !== lastShape);
-  lastShape = choices[Math.floor(Math.random() * choices.length)];
-  return lastShape;
+// Random, but never the same emoji twice in a row.
+function nextEmoji() {
+  const choices = EMOJI.filter((emoji) => emoji !== lastEmoji);
+  lastEmoji = choices[Math.floor(Math.random() * choices.length)];
+  return lastEmoji;
 }
 
 // Rows come and go as the grid wraps, which would make everything jump.
@@ -195,7 +192,7 @@ function onKeyDown(event) {
   } else if (item.kind === 'return') {
     sound.note(72);
     sound.note(79, { delay: 0.09 });
-  } else if (item.kind === 'shape') {
+  } else if (item.kind === 'emoji') {
     chime(pitch);
   } else {
     sound.note(pitch);
@@ -210,8 +207,8 @@ function chime(pitch) {
 function onPointerDown(event) {
   body.classList.remove('is-quiet');
   if (event.target.closest('.controls')) return;
-  print({ kind: 'shape' });
-  chime(noteFor('', lastShape));
+  print({ kind: 'emoji' });
+  chime(noteFor('', lastEmoji));
 }
 
 // Bring the controls and the pointer back. Browsers also send a "move" when

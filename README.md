@@ -14,8 +14,9 @@ note to go with it.
 
 - Letters print as capitals, to match the keycaps.
 - Space leaves a dot, Enter starts a new row, Backspace erases.
-- Arrow keys print arrows. Every other key (Shift, Tab, Esc, F-keys) prints a shape.
-- A click or a tap prints a shape too, so it also works on a tablet.
+- Every other key (Shift, Tab, Esc, arrows, F-keys) prints a random emoji: an
+  animal, some food, something that goes.
+- A click or a tap prints an emoji too, so it also works on a tablet.
 - When the screen is full, old rows feed off the top.
 
 For the grown-up:
