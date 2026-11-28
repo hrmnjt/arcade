@@ -50,15 +50,24 @@ Covers what each key prints and which note it plays (`public/keysmash/keys.js`).
 The site runs on Cloudflare Workers static assets: a Worker with no code, only
 the files in `public/`, configured in `wrangler.jsonc`.
 
-Merging to `main` deploys it. `.github/workflows/ci.yml` runs the tests and a
-dry-run of the deploy on every pull request, and again on `main` before the
-real deploy. The deploy job needs two repository secrets (Settings → Secrets
-and variables → Actions):
+Merging to `main` deploys it. Cloudflare's Workers Builds watches this
+repository and, on every push to `main`, runs the build command and then the
+deploy command. The settings live in the Cloudflare dashboard, under Workers &
+Pages → `arcade` → Settings → Builds:
 
-- `CLOUDFLARE_API_TOKEN`: an API token created from Cloudflare's "Edit
-  Cloudflare Workers" template, limited to this account and the `hrmnjt.dev`
-  zone.
-- `CLOUDFLARE_ACCOUNT_ID`: the account ID shown in the Cloudflare dashboard.
+| Setting        | Value                 |
+| -------------- | --------------------- |
+| Git repository | `hrmnjt/arcade`       |
+| Git branch     | `main`                |
+| Build command  | `node --test`         |
+| Deploy command | `npx wrangler deploy` |
+
+A failing test fails the build, so nothing is deployed. No secrets are needed
+in GitHub: Cloudflare creates its own API token for builds. The Worker's name
+in the dashboard has to match `name` in `wrangler.jsonc`.
+
+Pull requests are checked by GitHub Actions (`.github/workflows/ci.yml`),
+which runs the same tests and a dry-run of the deploy.
 
 To deploy by hand instead:
 
