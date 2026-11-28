@@ -17,7 +17,9 @@ note to go with it.
 - Every other key (Shift, Tab, Esc, arrows, F-keys) prints a random emoji: an
   animal, some food, something that goes.
 - A click or a tap prints an emoji too, so it also works on a tablet.
-- When the screen is full, old rows feed off the top.
+- Each glyph stays for about six seconds and then fades where it stands. That
+  is time enough to spell a short word; once the last glyph has gone, the next
+  word starts from the beginning of an empty page.
 
 For the grown-up:
 

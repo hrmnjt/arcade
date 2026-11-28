@@ -66,6 +66,11 @@ body {
   grid-column-start: 1;
 }
 
+/* A faded glyph keeps its place in the row until the whole row has faded. */
+.is-gone {
+  visibility: hidden;
+}
+
 .glyph {
   display: block;
   transform: rotate(var(--tilt, 0deg));
@@ -152,7 +157,8 @@ body {
   transition: opacity 0.2s;
 }
 
-.is-empty .hint {
+/* Only until the first key: the page empties itself all the time after that. */
+body:not(.has-typed) .hint {
   opacity: 1;
 }
 
