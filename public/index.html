@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Arcade</title>
+    <meta name="description" content="Little games for little hands.">
+    <meta name="theme-color" content="#fff6e6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#17132b" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="/shared/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/shared/base.css">
+    <link rel="stylesheet" href="/home.css">
+  </head>
+  <body>
+    <div class="home">
+      <header class="masthead">
+        <h1 class="wordmark" aria-label="Arcade">
+          <span class="hue-1" aria-hidden="true">A</span><span class="hue-2" aria-hidden="true">r</span><span class="hue-4" aria-hidden="true">c</span><span class="hue-5" aria-hidden="true">a</span><span class="hue-6" aria-hidden="true">d</span><span class="hue-7" aria-hidden="true">e</span>
+        </h1>
+        <p class="tagline">Little games for little hands.</p>
+      </header>
+
+      <main>
+        <!-- One <li> per game. Each game lives in its own folder under /public. -->
+        <ul class="games">
+          <li>
+            <a class="card" href="/keysmash/">
+              <span class="card-art" aria-hidden="true">
+                <span class="hue-6">K</span>
+                <svg class="hue-3" viewBox="0 0 100 100"><path fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round" d="M50 14 60 38.2 86.1 40.3 66.2 57.3 72.3 82.7 50 69 27.7 82.7 33.8 57.3 13.9 40.3 40 38.2Z"/></svg>
+                <span class="hue-4">7</span>
+                <svg class="hue-1" viewBox="0 0 100 100"><path fill="currentColor" d="M50 87C22 67 8 51 8 34 8 21 18 12 30 12c8 0 15.5 4 20 11 4.5-7 12-11 20-11 12 0 22 9 22 22 0 17-14 33-42 53Z"/></svg>
+                <span class="hue-7">Q</span>
+              </span>
+              <span class="card-title">Keysmash</span>
+              <span class="card-text">Smash the keyboard. Every key prints something.</span>
+            </a>
+          </li>
+          <li class="card card-soon">
+            <span class="card-title">More games soon</span>
+          </li>
+        </ul>
+      </main>
+
+      <footer class="colophon">
+        <a href="https://hrmnjt.dev">hrmnjt.dev</a>
+      </footer>
+    </div>
+  </body>
+</html>

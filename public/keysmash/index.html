@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Keysmash · Arcade</title>
+    <meta name="description" content="Smash the keyboard. Every key prints something.">
+    <meta name="theme-color" content="#fff6e6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#17132b" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="/shared/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/shared/base.css">
+    <link rel="stylesheet" href="keysmash.css">
+    <script type="module" src="keysmash.js"></script>
+  </head>
+  <body class="is-empty">
+    <h1 class="visually-hidden">Keysmash</h1>
+
+    <main class="stage" id="stage">
+      <div class="hint">
+        <p class="hint-big">Press any key!</p>
+        <p class="hint-small">Every key prints something. So does a tap.</p>
+      </div>
+      <div class="page" id="page"></div>
+    </main>
+
+    <!-- Erased glyphs pop here, outside the page, so the grid can close up at once. -->
+    <div class="fx" id="fx" aria-hidden="true"></div>
+
+    <!-- For grown-ups, by mouse or touch only: every key belongs to the game. -->
+    <nav class="controls" aria-label="Game controls">
+      <a class="control" href="/" tabindex="-1" aria-label="All games" title="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-6v-6h-4v6H4z"/></svg>
+      </a>
+      <button class="control" id="clear" type="button" tabindex="-1" aria-label="Clear the page" title="Clear the page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
+      </button>
+      <button class="control" id="sound" type="button" tabindex="-1" aria-label="Sound" aria-pressed="true" title="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/>
+          <path class="when-on" d="M15.5 9.5q1.8 2.5 0 5M18 7q3.6 5 0 10"/>
+          <path class="when-off" d="m16 9.5 5 5m0-5-5 5"/>
+        </svg>
+      </button>
+      <button class="control" id="fullscreen" type="button" tabindex="-1" aria-label="Full screen" aria-pressed="false" title="Full screen">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="when-off" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>
+          <path class="when-on" d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/>
+        </svg>
+      </button>
+    </nav>
+
+    <!-- Every shape a key can print. keysmash.js stamps them with <use>. -->
+    <svg class="sprite" aria-hidden="true">
+      <symbol id="shape-star" viewBox="0 0 100 100">
+        <path fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"
+          d="M50 14 60 38.2 86.1 40.3 66.2 57.3 72.3 82.7 50 69 27.7 82.7 33.8 57.3 13.9 40.3 40 38.2Z"/>
+      </symbol>
+      <symbol id="shape-heart" viewBox="0 0 100 100">
+        <path fill="currentColor"
+          d="M50 87C22 67 8 51 8 34 8 21 18 12 30 12c8 0 15.5 4 20 11 4.5-7 12-11 20-11 12 0 22 9 22 22 0 17-14 33-42 53Z"/>
+      </symbol>
+      <symbol id="shape-circle" viewBox="0 0 100 100">
+        <circle fill="currentColor" cx="50" cy="50" r="38"/>
+      </symbol>
+      <symbol id="shape-triangle" viewBox="0 0 100 100">
+        <path fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round" d="M50 17 85 78H15Z"/>
+      </symbol>
+      <symbol id="shape-square" viewBox="0 0 100 100">
+        <rect fill="currentColor" x="16" y="16" width="68" height="68" rx="13"/>
+      </symbol>
+      <symbol id="shape-diamond" viewBox="0 0 100 100">
+        <path fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round" d="M50 10 84 50 50 90 16 50Z"/>
+      </symbol>
+      <symbol id="shape-moon" viewBox="0 0 100 100">
+        <path fill="currentColor" stroke="currentColor" stroke-width="7" stroke-linejoin="round" d="M58 14A37 37 0 1 0 84.5 65 30 30 0 1 1 58 14Z"/>
+      </symbol>
+      <symbol id="shape-flower" viewBox="0 0 100 100">
+        <g fill="currentColor">
+          <circle cx="74" cy="50" r="15"/>
+          <circle cx="62" cy="70.8" r="15"/>
+          <circle cx="38" cy="70.8" r="15"/>
+          <circle cx="26" cy="50" r="15"/>
+          <circle cx="38" cy="29.2" r="15"/>
+          <circle cx="62" cy="29.2" r="15"/>
+        </g>
+        <circle class="flower-eye" cx="50" cy="50" r="12"/>
+      </symbol>
+      <symbol id="shape-arrow" viewBox="0 0 100 100">
+        <path fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round" d="M50 14 82 48H62v38H38V48H18Z"/>
+      </symbol>
+      <symbol id="shape-return" viewBox="0 0 100 100">
+        <path fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"
+          d="M76 22v28q0 10-10 10H28M42 44 26 60l16 16"/>
+      </symbol>
+      <symbol id="shape-dot" viewBox="0 0 100 100">
+        <circle fill="currentColor" cx="50" cy="50" r="13"/>
+      </symbol>
+    </svg>
+  </body>
+</html>

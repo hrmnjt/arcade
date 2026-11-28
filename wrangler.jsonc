@@ -1,0 +1,13 @@
+// Cloudflare Workers config: no Worker code, just the static files in public/.
+// Preview with `npx wrangler dev`, publish with `npx wrangler deploy`.
+{
+  "name": "arcade",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  },
+  // Cloudflare creates the DNS record and certificate for this on first deploy,
+  // as long as hrmnjt.dev is a zone on the same account.
+  "routes": [{ "pattern": "games.hrmnjt.dev", "custom_domain": true }]
+}

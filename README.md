@@ -1,1 +1,74 @@
 # arcade
+
+Little games for little hands, at [games.hrmnjt.dev](https://games.hrmnjt.dev).
+
+A plain static site: no build step, no dependencies, and no third-party
+requests (the font is self-hosted). Everything that gets served is in `public/`.
+
+## Games
+
+### Keysmash (`/keysmash/`)
+
+Smash the keyboard and every key prints something big and colourful, with a
+note to go with it.
+
+- Letters print as capitals, to match the keycaps.
+- Space leaves a dot, Enter starts a new row, Backspace erases.
+- Arrow keys print arrows. Every other key (Shift, Tab, Esc, F-keys) prints a shape.
+- A click or a tap prints a shape too, so it also works on a tablet.
+- When the screen is full, old rows feed off the top.
+
+For the grown-up:
+
+- The controls in the top right corner (all games, clear, sound, full screen)
+  work by mouse or touch only, because every key belongs to the game. They hide
+  while the keyboard is busy; move the mouse to bring them back.
+- Full screen is the best way to play. In Chrome and Edge the game then
+  captures Escape as well, and leaving takes a long press of Escape.
+- The page swallows every shortcut a browser lets it (reload, find, print,
+  zoom, right-click), but no page can block OS-level ones such as Cmd+W,
+  Cmd+Q or Cmd+Tab.
+- For the same reason, open DevTools on that page from the browser menu.
+
+## Run it locally
+
+```sh
+npx wrangler dev                           # Cloudflare's local runtime
+python3 -m http.server --directory public  # or any static file server
+```
+
+## Test
+
+```sh
+node --test
+```
+
+Covers what each key prints and which note it plays (`public/keysmash/keys.js`).
+
+## Deploy
+
+The site runs on Cloudflare Workers static assets, configured in
+`wrangler.jsonc`.
+
+```sh
+npx wrangler login    # once
+npx wrangler deploy
+```
+
+The first deploy attaches `games.hrmnjt.dev` as a custom domain; Cloudflare
+creates the DNS record and certificate, provided `hrmnjt.dev` is a zone on the
+same account. To deploy on every push instead, connect this repository to the
+Worker in the Cloudflare dashboard (Workers Builds) with `npx wrangler deploy`
+as the deploy command.
+
+## Add a game
+
+1. Create `public/<name>/index.html`, with the game's own CSS and JS beside it.
+2. Link `/shared/base.css` for the font, the palette (`--paper`, `--ink`,
+   `--hue-1` to `--hue-8`) and light/dark support.
+3. Add a card for it to the list in `public/index.html`.
+
+## Credits
+
+The typeface is [Fredoka](https://fonts.google.com/specimen/Fredoka), under the
+SIL Open Font License (`public/shared/fonts/OFL.txt`).
