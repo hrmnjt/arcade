@@ -23,15 +23,20 @@ note to go with it.
 
 For the grown-up:
 
+- The game opens on a Start button. Pressing it starts the game and goes full
+  screen, which a browser only allows from a real click, tap or key press.
+  Typing a letter, a number, Space or Enter on that screen does the same.
+- In Chrome and Edge the game captures Escape while it is full screen, and
+  leaving takes a long press of Escape. Elsewhere one press leaves full screen
+  and the game carries on in the window.
 - The controls in the top right corner (all games, clear, sound, full screen)
   work by mouse or touch only, because every key belongs to the game. They hide
   while the keyboard is busy; move the mouse to bring them back.
-- Full screen is the best way to play. In Chrome and Edge the game then
-  captures Escape as well, and leaving takes a long press of Escape.
-- The page swallows every shortcut a browser lets it (reload, find, print,
-  zoom, right-click), but no page can block OS-level ones such as Cmd+W,
-  Cmd+Q or Cmd+Tab.
-- For the same reason, open DevTools on that page from the browser menu.
+- Once started, the page swallows every shortcut a browser lets it (reload,
+  find, print, zoom, right-click), but no page can block OS-level ones such as
+  Cmd+W, Cmd+Q or Cmd+Tab.
+- Until Start is pressed the page behaves like any other, so that is the moment
+  to reload it or open DevTools.
 
 ## Run it locally
 

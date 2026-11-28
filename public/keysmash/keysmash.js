@@ -15,13 +15,34 @@ const page = document.getElementById('page');
 const fx = document.getElementById('fx');
 const soundButton = document.getElementById('sound');
 const fullscreenButton = document.getElementById('fullscreen');
+const startButton = document.getElementById('start-button');
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+let started = false;
 let hue = Math.floor(Math.random() * HUES);
 let lastEmoji = '';
 let lastRepeatAt = 0;
 let slide = null;
 let pointerAt = { x: -1, y: -1 };
+
+// ------------------------------------------------------------------- start
+
+// Until this runs the page is an ordinary web page showing a Start button.
+// Starting has to come from a real click, tap or key press, because that is
+// the only time a browser lets a page go full screen.
+function start() {
+  if (started) return;
+  started = true;
+  body.classList.add('is-started');
+  enterFullscreen();
+}
+
+function enterFullscreen() {
+  if (!document.fullscreenEnabled || document.fullscreenElement) return;
+  document.documentElement
+    .requestFullscreen({ navigationUI: 'hide' })
+    .catch(() => {}); // the browser said no; play in the window instead
+}
 
 // ---------------------------------------------------------------- printing
 
@@ -215,6 +236,16 @@ function sparkle(cell) {
 // ------------------------------------------------------------------- input
 
 function onKeyDown(event) {
+  if (!started) {
+    // The start screen leaves the browser's own shortcuts alone. Typing a
+    // letter, a number, Space or Enter starts the game, like the button does.
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const { kind } = describeKey(event.key);
+    if (kind !== 'char' && kind !== 'space' && kind !== 'return') return;
+    event.preventDefault();
+    start();
+    return;
+  }
   // Every key is a toy here. Swallow whatever the browser would have done with
   // it (scrolling, find, print, reload) so a smash can't wander off the game.
   event.preventDefault();
@@ -250,6 +281,7 @@ function chime(pitch) {
 }
 
 function onPointerDown(event) {
+  if (!started) return;
   body.classList.remove('is-quiet');
   if (event.target.closest('.controls')) return;
   print({ kind: 'emoji' });
@@ -264,15 +296,20 @@ function onPointerMove(event) {
   body.classList.remove('is-quiet');
 }
 
+// Once the game has started, nothing the browser would do by itself is wanted.
+function swallow(event) {
+  if (started) event.preventDefault();
+}
+
+startButton.addEventListener('click', start);
 window.addEventListener('keydown', onKeyDown);
-// A focused button fires on the way up from Space; don't let it.
-window.addEventListener('keyup', (event) => event.preventDefault());
+window.addEventListener('keyup', swallow); // a focused button fires on the way up from Space
 window.addEventListener('pointerdown', onPointerDown);
 window.addEventListener('pointermove', onPointerMove);
-window.addEventListener('contextmenu', (event) => event.preventDefault());
+window.addEventListener('contextmenu', swallow);
 // The trackpad sits right under the keyboard: no pinch-zoom, no swiping back.
-window.addEventListener('wheel', (event) => event.preventDefault(), { passive: false });
-window.addEventListener('gesturestart', (event) => event.preventDefault()); // Safari's pinch
+window.addEventListener('wheel', swallow, { passive: false });
+window.addEventListener('gesturestart', swallow); // Safari's pinch
 
 // ---------------------------------------------------------------- controls
 
@@ -303,10 +340,8 @@ document.getElementById('clear').addEventListener('click', clear);
 
 if (document.fullscreenEnabled) {
   fullscreenButton.addEventListener('click', () => {
-    const change = document.fullscreenElement
-      ? document.exitFullscreen()
-      : document.documentElement.requestFullscreen({ navigationUI: 'hide' });
-    change.catch(() => {}); // the browser said no; stay as we are
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else enterFullscreen();
   });
   document.addEventListener('fullscreenchange', () => {
     const on = Boolean(document.fullscreenElement);
@@ -317,7 +352,9 @@ if (document.fullscreenEnabled) {
     else navigator.keyboard?.unlock?.();
   });
 } else {
+  // An iPhone, for one. Start still starts the game, just in the page.
   fullscreenButton.hidden = true;
+  document.getElementById('start-note').hidden = true;
 }
 
 // Keep focus off the controls so the next key press can't trigger one.

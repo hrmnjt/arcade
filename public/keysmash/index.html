@@ -14,7 +14,20 @@
     <script type="module" src="keysmash.js"></script>
   </head>
   <body>
-    <h1 class="visually-hidden">Keysmash</h1>
+    <!-- Shown first. A browser only goes full screen from a real click, tap or
+         key press, so the game waits here for one. -->
+    <div class="start">
+      <h1 class="start-title" aria-label="Keysmash">
+        <span class="hue-1" aria-hidden="true">K</span><span class="hue-2" aria-hidden="true">e</span><span class="hue-3" aria-hidden="true">y</span><span class="hue-4" aria-hidden="true">s</span><span class="hue-5" aria-hidden="true">m</span><span class="hue-6" aria-hidden="true">a</span><span class="hue-7" aria-hidden="true">s</span><span class="hue-8" aria-hidden="true">h</span>
+      </h1>
+      <button class="start-button" id="start-button" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+        Start
+      </button>
+      <p class="start-note" id="start-note">
+        Opens full screen. <span class="with-keyboard">Hold Esc to leave.</span>
+      </p>
+    </div>
 
     <main class="stage" id="stage">
       <div class="hint">
@@ -27,7 +40,7 @@
     <!-- Erased glyphs pop here, outside the page, so the grid can close up at once. -->
     <div class="fx" id="fx" aria-hidden="true"></div>
 
-    <!-- For grown-ups, by mouse or touch only: every key belongs to the game. -->
+    <!-- For grown-ups, by mouse or touch only: once started, every key belongs to the game. -->
     <nav class="controls" aria-label="Game controls">
       <a class="control" href="/" tabindex="-1" aria-label="All games" title="All games">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-6v-6h-4v6H4z"/></svg>

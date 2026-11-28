@@ -184,6 +184,97 @@ body:not(.has-typed) .hint {
   }
 }
 
+.start {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: clamp(1rem, 4vmin, 2rem);
+  padding: var(--gutter);
+  text-align: center;
+}
+
+.is-started .start {
+  display: none;
+}
+
+/* The stage covers the whole window and would take the Start button's clicks. */
+body:not(.is-started) .stage {
+  display: none;
+}
+
+.start-title {
+  display: flex;
+  margin: 0;
+  font-size: clamp(3rem, 15vmin, 7.5rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.start-title span {
+  text-shadow: 0 0.05em 0 var(--depth);
+}
+
+.start-title span:nth-child(odd) { rotate: -5deg; }
+.start-title span:nth-child(even) { rotate: 4deg; }
+
+.start-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.4em 1.2em 0.45em 0.95em;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--hue-4);
+  box-shadow: 0 0.2em 0 var(--ink);
+  /* Dark on green in both themes; --ink turns light at night. */
+  color: #17132b;
+  font: inherit;
+  font-size: clamp(1.75rem, 7vmin, 3.25rem);
+  font-weight: 600;
+  line-height: 1.1;
+  cursor: pointer;
+  transition: translate 0.12s, box-shadow 0.12s;
+}
+
+.start-button:hover {
+  translate: 0 -0.04em;
+  box-shadow: 0 0.24em 0 var(--ink);
+}
+
+.start-button:active {
+  translate: 0 0.14em;
+  box-shadow: 0 0.06em 0 var(--ink);
+}
+
+.start-button:focus-visible {
+  outline: 4px solid var(--hue-6);
+  outline-offset: 5px;
+}
+
+.start-button svg {
+  width: 0.85em;
+  height: 0.85em;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.start-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(1rem, 3vmin, 1.4rem);
+}
+
+/* No Esc key on a phone or tablet. */
+@media (hover: none) and (pointer: coarse) {
+  .with-keyboard {
+    display: none;
+  }
+}
+
 .controls {
   position: fixed;
   top: max(0.75rem, env(safe-area-inset-top));
@@ -255,6 +346,10 @@ body:not(.has-typed) .hint {
 
   .hint-big {
     animation: none;
+  }
+
+  .start-button {
+    transition: none;
   }
 
   @keyframes appear {
