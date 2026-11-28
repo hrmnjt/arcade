@@ -86,13 +86,12 @@ body {
   opacity: 0.55;
 }
 
-.flower-eye {
-  fill: var(--paper);
+/* Emoji come from the system's colour font, which draws larger than letters. */
+.is-emoji .glyph {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 0.8em;
+  text-shadow: none;
 }
-
-.point-right { rotate: 90deg; }
-.point-down { rotate: 180deg; }
-.point-left { rotate: 270deg; }
 
 @keyframes stamp {
   from {
