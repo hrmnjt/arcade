@@ -15,6 +15,8 @@ env:
 
 jobs:
   test:
+    # The ruleset that protects main requires this check by name. Rename it
+    # here and in .github/rulesets/protect-main.json together.
     name: Test
     runs-on: ubuntu-latest
     timeout-minutes: 5
