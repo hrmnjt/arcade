@@ -47,19 +47,25 @@ Covers what each key prints and which note it plays (`public/keysmash/keys.js`).
 
 ## Deploy
 
-The site runs on Cloudflare Workers static assets, configured in
-`wrangler.jsonc`.
+The site runs on Cloudflare Workers static assets: a Worker with no code, only
+the files in `public/`, configured in `wrangler.jsonc`.
+
+Merging to `main` deploys it. `.github/workflows/ci.yml` runs the tests and a
+dry-run of the deploy on every pull request, and again on `main` before the
+real deploy. The deploy job needs two repository secrets (Settings → Secrets
+and variables → Actions):
+
+- `CLOUDFLARE_API_TOKEN`: an API token created from Cloudflare's "Edit
+  Cloudflare Workers" template, limited to this account and the `hrmnjt.dev`
+  zone.
+- `CLOUDFLARE_ACCOUNT_ID`: the account ID shown in the Cloudflare dashboard.
+
+To deploy by hand instead:
 
 ```sh
 npx wrangler login    # once
 npx wrangler deploy
 ```
-
-The first deploy attaches `games.hrmnjt.dev` as a custom domain; Cloudflare
-creates the DNS record and certificate, provided `hrmnjt.dev` is a zone on the
-same account. To deploy on every push instead, connect this repository to the
-Worker in the Cloudflare dashboard (Workers Builds) with `npx wrangler deploy`
-as the deploy command.
 
 ## Add a game
 
