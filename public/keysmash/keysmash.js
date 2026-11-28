@@ -4,6 +4,8 @@ import * as sound from './sound.js';
 const HUES = 8; // .hue-1 to .hue-8 in base.css
 const SPARKS = 6;
 const REPEAT_MS = 110; // a held key prints about nine times a second
+const LIFETIME_MS = 6000; // how long each glyph stays: time enough for a short word
+const FADE_MS = 500;
 const MUTED_KEY = 'keysmash:muted';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -32,7 +34,46 @@ function print(item) {
     prune();
   });
   sparkle(cell);
-  body.classList.remove('is-empty');
+  window.setTimeout(fade, LIFETIME_MS, cell);
+  body.classList.add('has-typed');
+}
+
+// A glyph's time is up. It fades where it stands and leaves a blank cell
+// behind, so the glyphs after it don't shuffle along.
+function fade(cell) {
+  const gone = () => {
+    if (cell.parentElement !== page) return;
+    cell.classList.add('is-gone');
+    tidy();
+  };
+  if (cell.parentElement !== page) return; // erased, cleared or scrolled away
+  if (calm.matches) {
+    gone();
+    return;
+  }
+  cell.animate(
+    [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-10%) scale(0.85)' }],
+    { duration: FADE_MS, easing: 'ease-in', fill: 'forwards' },
+  ).onfinish = gone;
+}
+
+// Clear away what has faded. Glyphs fade oldest first, so the blanks collect
+// at the front of the page: drop rows that are blank all the way across, keep
+// blanks that share a row with something still showing, and go back to an
+// empty page once nothing is left, so the next word starts from the beginning.
+function tidy() {
+  const showing = page.querySelector('.cell:not(.is-gone)');
+  if (!showing) {
+    clear();
+    return;
+  }
+  reflow(showing, () => {
+    for (;;) {
+      const row = firstRow();
+      if (row.some((cell) => !cell.classList.contains('is-gone'))) return;
+      for (const cell of row) cell.remove();
+    }
+  });
 }
 
 function erase() {
@@ -40,7 +81,7 @@ function erase() {
   if (!cell) return false;
   const box = cell.getBoundingClientRect();
   reflow(cell.previousElementSibling, () => cell.remove());
-  body.classList.toggle('is-empty', !page.firstElementChild);
+  tidy();
   if (calm.matches) return true;
 
   // Let it pop where it stood, in the overlay, so the page closes up at once.
@@ -62,7 +103,6 @@ function erase() {
 function clear() {
   slide?.cancel();
   page.replaceChildren();
-  body.classList.add('is-empty');
 }
 
 function makeCell(item) {
@@ -132,12 +172,17 @@ function prune() {
     const rowHeight = first.offsetHeight;
     const below = page.offsetHeight - first.offsetTop - rowHeight;
     if (below < stage.clientHeight + rowHeight) return;
-    const row = [];
-    for (let el = first; el && el.offsetTop === first.offsetTop; el = el.nextElementSibling) {
-      row.push(el);
-    }
-    for (const el of row) el.remove();
+    for (const cell of firstRow()) cell.remove();
   }
+}
+
+function firstRow() {
+  const first = page.firstElementChild;
+  const row = [];
+  for (let cell = first; cell && cell.offsetTop === first.offsetTop; cell = cell.nextElementSibling) {
+    row.push(cell);
+  }
+  return row;
 }
 
 function sparkle(cell) {
