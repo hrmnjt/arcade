@@ -50,7 +50,8 @@ Covers what each key prints and which note it plays (`public/keysmash/keys.js`).
 The site runs on Cloudflare Workers static assets: a Worker with no code, only
 the files in `public/`, configured in `wrangler.jsonc`.
 
-Merging to `main` deploys it. Cloudflare's Workers Builds watches this
+A merged pull request is the only way to deploy; [CONTRIBUTING.md](CONTRIBUTING.md)
+has the workflow and the house rules. Cloudflare's Workers Builds watches this
 repository and, on every push to `main`, runs the build command and then the
 deploy command. The settings live in the Cloudflare dashboard, under Workers &
 Pages → `arcade` → Settings → Builds:
@@ -67,14 +68,9 @@ in GitHub: Cloudflare creates its own API token for builds. The Worker's name
 in the dashboard has to match `name` in `wrangler.jsonc`.
 
 Pull requests are checked by GitHub Actions (`.github/workflows/ci.yml`),
-which runs the same tests and a dry-run of the deploy.
-
-To deploy by hand instead:
-
-```sh
-npx wrangler login    # once
-npx wrangler deploy
-```
+which runs the same tests and a dry-run of the deploy. `main` only accepts
+pull requests with that check green; the ruleset is in
+`.github/rulesets/protect-main.json`.
 
 ## Add a game
 
