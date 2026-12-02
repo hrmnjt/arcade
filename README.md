@@ -14,19 +14,24 @@ seconds.
 
 For the grown-up:
 
-- Every session has a time limit. Pick 5, 10, 15 or 20 minutes on the start
-  screen; the pick is remembered, and the time left shows beside the corner
-  controls.
-- When the time is up the game says "All done!" and stops answering keys and
-  taps. Hold the button on that screen for two seconds to get back to Start.
 - Start goes full screen. To leave, hold Esc in Chrome and Edge, or press it
   once in other browsers.
 - Once started, every key belongs to the game, browser shortcuts such as
   reload and find included. No page can block OS-level ones like Cmd+W or
   Cmd+Tab.
 - The controls in the top right corner (all games, clear, sound, full screen)
-  work by mouse or touch only. They hide while the keyboard is busy; move the
-  mouse to bring them back.
+  work by mouse or touch only, and the time left shows beside them. They hide
+  while the keyboard is busy; move the mouse to bring them back.
+
+## Time limit
+
+Every session lasts 10 minutes. When the time is up the game says "All done!"
+and stops answering keys and taps. Hold the button on that screen for two
+seconds to get back to Start.
+
+The Settings page, linked from the front page, can change the limit to 5 or 15
+minutes. A change lasts until the tab is closed; after that it is 10 minutes
+again.
 
 ## Run and test
 
@@ -54,6 +59,8 @@ in `wrangler.jsonc`.
 2. Link `/shared/base.css` for the font, the palette (`--paper`, `--ink`,
    `--hue-1` to `--hue-8`) and light/dark support.
 3. Add a card for it to the list in `public/index.html`.
+4. End the game when the session's time is up. `/shared/session.js` has the
+   limit and the countdown; Keysmash shows how to use them.
 
 ## Credits
 

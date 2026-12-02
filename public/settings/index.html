@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Settings · Arcade</title>
+    <meta name="description" content="For grown-ups: how long a game lasts.">
+    <meta name="theme-color" content="#fff6e6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#17132b" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="/shared/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/shared/base.css">
+    <link rel="stylesheet" href="/home.css">
+    <link rel="stylesheet" href="settings.css">
+    <script type="module" src="settings.js"></script>
+  </head>
+  <body>
+    <div class="home">
+      <header class="masthead">
+        <h1 class="wordmark" aria-label="Settings">
+          <span class="hue-1" aria-hidden="true">S</span><span class="hue-2" aria-hidden="true">e</span><span class="hue-3" aria-hidden="true">t</span><span class="hue-4" aria-hidden="true">t</span><span class="hue-5" aria-hidden="true">i</span><span class="hue-6" aria-hidden="true">n</span><span class="hue-7" aria-hidden="true">g</span><span class="hue-8" aria-hidden="true">s</span>
+        </h1>
+        <p class="tagline">For grown-ups.</p>
+      </header>
+
+      <main class="settings">
+        <section class="card setting" aria-labelledby="limit-title">
+          <h2 id="limit-title">Play time</h2>
+          <p>A game stops and says "All done!" when its time is up.</p>
+          <!-- settings.js keeps the pick for the browser session; every game reads it. -->
+          <div class="limit" role="radiogroup" aria-label="Minutes of play">
+            <label class="limit-choice"><input type="radio" name="limit" value="5"><span>5</span></label>
+            <label class="limit-choice"><input type="radio" name="limit" value="10" checked><span>10</span></label>
+            <label class="limit-choice"><input type="radio" name="limit" value="15"><span>15</span></label>
+            <span aria-hidden="true">minutes</span>
+          </div>
+          <p>A change lasts until this tab is closed. After that it is 10 minutes again.</p>
+          <p class="setting-warning" id="limit-blocked" role="status" hidden>This browser is blocking storage, so games stay at 10 minutes.</p>
+        </section>
+        <a class="button" href="/">Back to the games</a>
+      </main>
+
+      <footer class="colophon"></footer>
+    </div>
+  </body>
+</html>
