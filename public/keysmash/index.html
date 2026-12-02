@@ -24,6 +24,15 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
         Start
       </button>
+      <!-- How long the session lasts. keysmash.js remembers the last pick. -->
+      <div class="limit" role="radiogroup" aria-label="Minutes to play">
+        <span aria-hidden="true">Play for</span>
+        <label class="limit-choice"><input type="radio" name="limit" value="5"><span>5</span></label>
+        <label class="limit-choice"><input type="radio" name="limit" value="10" checked><span>10</span></label>
+        <label class="limit-choice"><input type="radio" name="limit" value="15"><span>15</span></label>
+        <label class="limit-choice"><input type="radio" name="limit" value="20"><span>20</span></label>
+        <span aria-hidden="true">minutes</span>
+      </div>
       <p class="start-note" id="start-note">
         Opens full screen. <span class="with-keyboard">Hold Esc to leave.</span>
       </p>
@@ -37,11 +46,25 @@
       <div class="page" id="page"></div>
     </main>
 
+    <!-- Shown when the session's time is up. The keyboard does nothing here; a
+         grown-up holds the button to get back to the start screen. -->
+    <div class="done">
+      <div class="done-art" aria-hidden="true">
+        <svg class="hue-6" viewBox="0 0 100 100"><path d="M50 14 60 38.2 86.1 40.3 66.2 57.3 72.3 82.7 50 69 27.7 82.7 33.8 57.3 13.9 40.3 40 38.2Z"/></svg>
+        <svg class="hue-3" viewBox="0 0 100 100"><path d="M40.6 22.3A33 33 0 1 0 77.4 61.5 27 27 0 0 1 40.6 22.3Z"/></svg>
+        <svg class="hue-8" viewBox="0 0 100 100"><path d="M50 14 60 38.2 86.1 40.3 66.2 57.3 72.3 82.7 50 69 27.7 82.7 33.8 57.3 13.9 40.3 40 38.2Z"/></svg>
+      </div>
+      <p class="done-big">All done!</p>
+      <p class="done-small">Time for something else.</p>
+      <button class="again" id="again" type="button" tabindex="-1">Hold to play again</button>
+    </div>
+
     <!-- Erased glyphs pop here, outside the page, so the grid can close up at once. -->
     <div class="fx" id="fx" aria-hidden="true"></div>
 
     <!-- For grown-ups, by mouse or touch only: once started, every key belongs to the game. -->
     <nav class="controls" aria-label="Game controls">
+      <span class="time-left" id="time-left"></span>
       <a class="control" href="/" tabindex="-1" aria-label="All games" title="All games">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-6v-6h-4v6H4z"/></svg>
       </a>

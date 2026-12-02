@@ -262,6 +262,56 @@ body:not(.is-started) .stage {
   stroke-linejoin: round;
 }
 
+/* How long to play: a row of radio buttons, each drawn as a round pill. */
+.limit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: clamp(1rem, 3vmin, 1.4rem);
+}
+
+.limit-choice {
+  position: relative;
+  display: grid;
+}
+
+/* The real radio button lies invisibly over its pill and takes the clicks. */
+.limit-choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.limit-choice span {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding-inline: 0.6rem;
+  border: 2px solid var(--muted);
+  border-radius: 999px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.limit-choice input:checked + span {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.limit-choice input:focus-visible + span {
+  outline: 4px solid var(--hue-6);
+  outline-offset: 3px;
+}
+
 .start-note {
   margin: 0;
   color: var(--muted);
@@ -275,13 +325,137 @@ body:not(.is-started) .stage {
   }
 }
 
+/* Time is up: the game makes way for a quiet goodbye. */
+.done {
+  position: fixed;
+  inset: 0;
+  display: none;
+  place-content: center;
+  justify-items: center;
+  gap: clamp(0.5rem, 2vmin, 1rem);
+  padding: var(--gutter);
+  text-align: center;
+  animation: settle 0.8s ease-out backwards;
+}
+
+.is-over .done {
+  display: grid;
+}
+
+/* One way on from here, the button a grown-up holds. */
+.is-over .stage,
+.is-over .controls {
+  display: none;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+  }
+}
+
+.done p {
+  margin: 0;
+}
+
+.done-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(5rem, 26vmin, 12rem);
+  line-height: 1;
+}
+
+.done-art svg {
+  width: 1em;
+  height: 1em;
+  overflow: visible;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 8;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0.05em 0 var(--depth));
+}
+
+/* A small star on either side of the moon, one high and one low. */
+.done-art svg:first-child,
+.done-art svg:last-child {
+  width: 0.3em;
+  height: 0.3em;
+}
+
+.done-art svg:first-child { translate: 0 -0.3em; rotate: -10deg; }
+.done-art svg:last-child { translate: 0 0.2em; rotate: 12deg; }
+
+.done-big {
+  font-size: clamp(2.25rem, 9vmin, 5.5rem);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.done-small {
+  color: var(--muted);
+  font-size: clamp(1rem, 3vmin, 1.5rem);
+}
+
+/* For the grown-up, so it is plain and easy for a child to pass over. */
+.again {
+  position: relative;
+  overflow: hidden;
+  margin-top: clamp(1.5rem, 6vmin, 3rem);
+  padding: 0.6em 1.2em;
+  border: 2px solid var(--muted);
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: clamp(1rem, 3vmin, 1.4rem);
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+/* Fills up while it is held, to show the hold is counting. keysmash.js sets
+   --hold to the time it takes. */
+.again::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklab, var(--ink) 20%, transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.again.is-held::before {
+  transform: none;
+  transition: transform var(--hold) linear;
+}
+
 .controls {
   position: fixed;
   top: max(0.75rem, env(safe-area-inset-top));
   right: max(0.75rem, env(safe-area-inset-right));
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 0.4rem;
   transition: opacity 0.3s;
+}
+
+/* How much of the session is left, for the grown-up. Empty until Start. */
+.time-left {
+  display: grid;
+  place-items: center;
+  height: 2.75rem;
+  padding-inline: 0.9rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--paper) 82%, transparent);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.time-left:empty {
+  display: none;
 }
 
 .control {
@@ -350,6 +524,22 @@ body:not(.is-started) .stage {
 
   .start-button {
     transition: none;
+  }
+
+  .done {
+    animation: none;
+  }
+
+  /* The hold still has to show that it is counting: darken in place instead
+     of sweeping across. */
+  .again::before {
+    transform: none;
+    opacity: 0;
+  }
+
+  .again.is-held::before {
+    opacity: 1;
+    transition: opacity var(--hold) linear;
   }
 
   @keyframes appear {
