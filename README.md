@@ -14,6 +14,11 @@ seconds.
 
 For the grown-up:
 
+- Every session has a time limit. Pick 5, 10, 15 or 20 minutes on the start
+  screen; the pick is remembered, and the time left shows beside the corner
+  controls.
+- When the time is up the game says "All done!" and stops answering keys and
+  taps. Hold the button on that screen for two seconds to get back to Start.
 - Start goes full screen. To leave, hold Esc in Chrome and Edge, or press it
   once in other browsers.
 - Once started, every key belongs to the game, browser shortcuts such as

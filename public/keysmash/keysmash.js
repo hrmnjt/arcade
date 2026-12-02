@@ -1,4 +1,5 @@
 import { EMOJI, describeKey, noteFor } from './keys.js';
+import { DEFAULT_LIMIT, deadlineFor, leftLabel, limitFrom, timeLeft } from './session.js';
 import * as sound from './sound.js';
 
 const HUES = 8; // .hue-1 to .hue-8 in base.css
@@ -6,7 +7,9 @@ const SPARKS = 6;
 const REPEAT_MS = 110; // a held key prints about nine times a second
 const LIFETIME_MS = 6000; // how long each glyph stays: time enough for a short word
 const FADE_MS = 500;
+const HOLD_MS = 2000; // how long a grown-up holds the button to play again
 const MUTED_KEY = 'keysmash:muted';
+const LIMIT_KEY = 'keysmash:limit';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 const body = document.body;
@@ -16,9 +19,16 @@ const fx = document.getElementById('fx');
 const soundButton = document.getElementById('sound');
 const fullscreenButton = document.getElementById('fullscreen');
 const startButton = document.getElementById('start-button');
+const limitChoices = [...document.querySelectorAll('input[name="limit"]')];
+const timeLeftLabel = document.getElementById('time-left');
+const againButton = document.getElementById('again');
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 let started = false;
+let over = false; // the session's time is up
+let deadline = 0;
+let ticker = 0;
+let holding = 0;
 let hue = Math.floor(Math.random() * HUES);
 let lastEmoji = '';
 let lastRepeatAt = 0;
@@ -35,6 +45,9 @@ function start() {
   started = true;
   body.classList.add('is-started');
   enterFullscreen();
+  deadline = deadlineFor(pickedLimit(), Date.now());
+  ticker = window.setInterval(tick, 1000);
+  tick();
 }
 
 function enterFullscreen() {
@@ -42,6 +55,67 @@ function enterFullscreen() {
   document.documentElement
     .requestFullscreen({ navigationUI: 'hide' })
     .catch(() => {}); // the browser said no; play in the window instead
+}
+
+// ----------------------------------------------------------------- session
+
+// A session lasts as long as the grown-up picked on the start screen. It ends
+// by the clock on the wall, because timers slow down in a background tab and
+// stop altogether while a laptop sleeps.
+function tick() {
+  const left = timeLeft(deadline, Date.now());
+  if (left > 0) timeLeftLabel.textContent = leftLabel(left);
+  else finish();
+}
+
+// Time is up: put everything away and say so. From here the keyboard and
+// taps do nothing, and full screen stays on so the keys still can't reach
+// the browser.
+function finish() {
+  window.clearInterval(ticker);
+  over = true;
+  clear();
+  timeLeftLabel.textContent = '';
+  body.classList.remove('is-quiet');
+  body.classList.add('is-over');
+  if (document.hidden) return; // nobody is looking; end quietly
+  sound.note(79, { length: 0.9, gain: 0.2 });
+  sound.note(76, { delay: 0.35, length: 0.9, gain: 0.2 });
+  sound.note(72, { delay: 0.7, length: 1.4, gain: 0.2 });
+}
+
+// Back to the start screen, where a grown-up can start another session.
+function reset() {
+  letGo();
+  started = false;
+  over = false;
+  body.classList.remove('is-started', 'is-over', 'has-typed');
+}
+
+// Playing again is the grown-up's call, so the button takes a steady hold,
+// which small hands rarely manage by accident.
+function hold(event) {
+  if (!event.isPrimary || event.button !== 0) return;
+  letGo();
+  againButton.classList.add('is-held');
+  holding = window.setTimeout(reset, HOLD_MS);
+}
+
+function letGo() {
+  window.clearTimeout(holding);
+  againButton.classList.remove('is-held');
+}
+
+function pickedLimit() {
+  return limitFrom(limitChoices.find((choice) => choice.checked)?.value);
+}
+
+function readLimit() {
+  try {
+    return limitFrom(localStorage.getItem(LIMIT_KEY));
+  } catch {
+    return DEFAULT_LIMIT; // storage can be blocked; the picker starts on the default
+  }
 }
 
 // ---------------------------------------------------------------- printing
@@ -249,6 +323,7 @@ function onKeyDown(event) {
   // Every key is a toy here. Swallow whatever the browser would have done with
   // it (scrolling, find, print, reload) so a smash can't wander off the game.
   event.preventDefault();
+  if (over) return;
   if (event.repeat) {
     const now = performance.now();
     if (now - lastRepeatAt < REPEAT_MS) return;
@@ -281,7 +356,7 @@ function chime(pitch) {
 }
 
 function onPointerDown(event) {
-  if (!started) return;
+  if (!started || over) return;
   body.classList.remove('is-quiet');
   if (event.target.closest('.controls')) return;
   print({ kind: 'emoji' });
@@ -310,6 +385,16 @@ window.addEventListener('contextmenu', swallow);
 // The trackpad sits right under the keyboard: no pinch-zoom, no swiping back.
 window.addEventListener('wheel', swallow, { passive: false });
 window.addEventListener('gesturestart', swallow); // Safari's pinch
+// Coming back to the tab, or waking the laptop: don't wait for the next tick.
+document.addEventListener('visibilitychange', () => {
+  if (started && !over && !document.hidden) tick();
+});
+
+againButton.style.setProperty('--hold', `${HOLD_MS}ms`);
+againButton.addEventListener('pointerdown', hold);
+for (const type of ['pointerup', 'pointerleave', 'pointercancel']) {
+  againButton.addEventListener(type, letGo);
+}
 
 // ---------------------------------------------------------------- controls
 
@@ -360,6 +445,18 @@ if (document.fullscreenEnabled) {
 // Keep focus off the controls so the next key press can't trigger one.
 for (const control of document.querySelectorAll('.control')) {
   control.addEventListener('click', () => control.blur());
+}
+
+const limit = readLimit();
+for (const choice of limitChoices) {
+  choice.checked = Number(choice.value) === limit;
+  choice.addEventListener('change', () => {
+    try {
+      localStorage.setItem(LIMIT_KEY, choice.value);
+    } catch {
+      // not remembered, still picked for this session
+    }
+  });
 }
 
 setMuted(readMuted());
