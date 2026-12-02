@@ -1,5 +1,5 @@
 import { EMOJI, describeKey, noteFor } from './keys.js';
-import { DEFAULT_LIMIT, deadlineFor, leftLabel, limitFrom, timeLeft } from './session.js';
+import { deadlineFor, leftLabel, readLimit, timeLeft } from '../shared/session.js';
 import * as sound from './sound.js';
 
 const HUES = 8; // .hue-1 to .hue-8 in base.css
@@ -9,7 +9,6 @@ const LIFETIME_MS = 6000; // how long each glyph stays: time enough for a short 
 const FADE_MS = 500;
 const HOLD_MS = 2000; // how long a grown-up holds the button to play again
 const MUTED_KEY = 'keysmash:muted';
-const LIMIT_KEY = 'keysmash:limit';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 const body = document.body;
@@ -19,7 +18,7 @@ const fx = document.getElementById('fx');
 const soundButton = document.getElementById('sound');
 const fullscreenButton = document.getElementById('fullscreen');
 const startButton = document.getElementById('start-button');
-const limitChoices = [...document.querySelectorAll('input[name="limit"]')];
+const limitText = document.getElementById('limit');
 const timeLeftLabel = document.getElementById('time-left');
 const againButton = document.getElementById('again');
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -45,7 +44,7 @@ function start() {
   started = true;
   body.classList.add('is-started');
   enterFullscreen();
-  deadline = deadlineFor(pickedLimit(), Date.now());
+  deadline = deadlineFor(readLimit(), Date.now());
   ticker = window.setInterval(tick, 1000);
   tick();
 }
@@ -59,7 +58,7 @@ function enterFullscreen() {
 
 // ----------------------------------------------------------------- session
 
-// A session lasts as long as the grown-up picked on the start screen. It ends
+// A session lasts 10 minutes, unless the settings page says otherwise. It ends
 // by the clock on the wall, because timers slow down in a background tab and
 // stop altogether while a laptop sleeps.
 function tick() {
@@ -106,16 +105,9 @@ function letGo() {
   againButton.classList.remove('is-held');
 }
 
-function pickedLimit() {
-  return limitFrom(limitChoices.find((choice) => choice.checked)?.value);
-}
-
-function readLimit() {
-  try {
-    return limitFrom(localStorage.getItem(LIMIT_KEY));
-  } catch {
-    return DEFAULT_LIMIT; // storage can be blocked; the picker starts on the default
-  }
+// Tell the grown-up on the start screen how long the game will play.
+function showLimit() {
+  limitText.textContent = String(readLimit());
 }
 
 // ---------------------------------------------------------------- printing
@@ -389,6 +381,9 @@ window.addEventListener('gesturestart', swallow); // Safari's pinch
 document.addEventListener('visibilitychange', () => {
   if (started && !over && !document.hidden) tick();
 });
+// The Back button can bring this page back as it was, from before a visit to
+// the settings page.
+window.addEventListener('pageshow', showLimit);
 
 againButton.style.setProperty('--hold', `${HOLD_MS}ms`);
 againButton.addEventListener('pointerdown', hold);
@@ -447,16 +442,5 @@ for (const control of document.querySelectorAll('.control')) {
   control.addEventListener('click', () => control.blur());
 }
 
-const limit = readLimit();
-for (const choice of limitChoices) {
-  choice.checked = Number(choice.value) === limit;
-  choice.addEventListener('change', () => {
-    try {
-      localStorage.setItem(LIMIT_KEY, choice.value);
-    } catch {
-      // not remembered, still picked for this session
-    }
-  });
-}
-
+showLimit();
 setMuted(readMuted());

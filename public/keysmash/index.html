@@ -24,17 +24,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
         Start
       </button>
-      <!-- How long the session lasts. keysmash.js remembers the last pick. -->
-      <div class="limit" role="radiogroup" aria-label="Minutes to play">
-        <span aria-hidden="true">Play for</span>
-        <label class="limit-choice"><input type="radio" name="limit" value="5"><span>5</span></label>
-        <label class="limit-choice"><input type="radio" name="limit" value="10" checked><span>10</span></label>
-        <label class="limit-choice"><input type="radio" name="limit" value="15"><span>15</span></label>
-        <label class="limit-choice"><input type="radio" name="limit" value="20"><span>20</span></label>
-        <span aria-hidden="true">minutes</span>
-      </div>
-      <p class="start-note" id="start-note">
-        Opens full screen. <span class="with-keyboard">Hold Esc to leave.</span>
+      <!-- keysmash.js fills in the number if the settings page has changed it. -->
+      <p class="start-note">
+        Plays for <span id="limit">10</span> minutes.
+        <span id="start-note">Opens full screen. <span class="with-keyboard">Hold Esc to leave.</span></span>
       </p>
     </div>
 
