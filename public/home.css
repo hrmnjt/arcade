@@ -88,11 +88,14 @@ a.card:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 0.08em;
+  /* As tall as a row of letters, whatever the art is made of. */
+  min-height: 1.6em;
   margin-bottom: 0.6rem;
   padding: 0.3em 0.1em;
   border-radius: 1rem;
   background: var(--paper);
-  font-size: clamp(2.75rem, 11vw, 3.75rem);
+  /* Small enough that five glyphs fit the narrowest card, three to a row. */
+  font-size: clamp(2.75rem, 11vw, 3.4rem);
   font-weight: 600;
   line-height: 1;
 }
@@ -109,6 +112,11 @@ a.card:focus-visible {
   height: 0.8em;
   overflow: visible;
   filter: drop-shadow(0 0.05em 0 var(--depth));
+}
+
+/* The front of a little playing card, in the art for Pairs. */
+.card-art .face {
+  fill: var(--card);
 }
 
 .card-title {

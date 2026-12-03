@@ -105,10 +105,12 @@ test('the settings page offers exactly these lengths, with the default picked', 
   assert.ok(html.includes(`games stay at ${DEFAULT_LIMIT} minutes`));
 });
 
-test('the Keysmash start screen states the default and offers no choice', async () => {
-  const html = await page('keysmash/index.html');
-  assert.ok(html.includes(`Plays for <span id="limit">${DEFAULT_LIMIT}</span> minutes.`));
-  assert.ok(!html.includes('type="radio"'));
+test('each game states the default on its start screen and offers no choice', async () => {
+  for (const game of ['keysmash', 'pairs']) {
+    const html = await page(`${game}/index.html`);
+    assert.ok(html.includes(`Plays for <span id="limit">${DEFAULT_LIMIT}</span> minutes.`), game);
+    assert.ok(!html.includes('type="radio"'), game);
+  }
 });
 
 test('the front page links to the settings page', async () => {
