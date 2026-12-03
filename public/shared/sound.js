@@ -1,4 +1,5 @@
-// A tiny WebAudio synth: soft plucked notes, nothing to download.
+// A tiny WebAudio synth, shared by every game: soft plucked notes, nothing to
+// download.
 
 const VOLUME = 0.5;
 const MAX_VOICES = 16;

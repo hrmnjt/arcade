@@ -1,6 +1,6 @@
 import { EMOJI, describeKey, noteFor } from './keys.js';
 import { deadlineFor, leftLabel, readLimit, timeLeft } from '../shared/session.js';
-import * as sound from './sound.js';
+import * as sound from '../shared/sound.js';
 
 const HUES = 8; // .hue-1 to .hue-8 in base.css
 const SPARKS = 6;
