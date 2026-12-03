@@ -1,0 +1,631 @@
+:root {
+  --gutter: clamp(0.75rem, 3vmin, 2rem);
+  /* Room along the top for the grown-up controls. */
+  --bar: 3.5rem;
+  /* How long a found pair stays as it is, to be looked at, before it is put
+     away. */
+  --settle: 0.55s;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ------------------------------------------------------------------ table */
+
+.stage {
+  /* The biggest square that fits under the controls. Everything on the table
+     is sized from it, so a round looks the same on a phone and on a telly. */
+  --board: min(
+    100vw - 2 * var(--gutter) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px),
+    100dvh - var(--bar) - 2 * var(--gutter) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px),
+    40rem
+  );
+  --gap: calc(var(--board) * 0.035);
+  /* One card's width and height. */
+  --side: calc((var(--board) - 3 * var(--gap)) / 4);
+  --edge: clamp(2px, var(--side) * 0.03, 4px);
+  --lift: clamp(3px, var(--side) * 0.06, 0.5rem);
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding:
+    calc(var(--bar) + env(safe-area-inset-top, 0px))
+    env(safe-area-inset-right, 0px)
+    calc(var(--gutter) + env(safe-area-inset-bottom, 0px))
+    env(safe-area-inset-left, 0px);
+}
+
+.table {
+  position: relative;
+  width: var(--board);
+  height: var(--board);
+}
+
+/* The stopwatch sits just above the cards and stays out of the way: small,
+   grey, and no bigger when the round is won. */
+.clock {
+  position: absolute;
+  /* Clear of a card in the top row when it hops. */
+  bottom: calc(100% + 0.6rem);
+  left: 50%;
+  margin: 0;
+  translate: -50%;
+  color: var(--muted);
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5rem;
+}
+
+/* On a narrow screen the controls reach the middle, so it moves to the left. */
+@media (max-width: 40rem) {
+  .clock {
+    left: 0.25rem;
+    translate: none;
+  }
+}
+
+/* Always four by four: a card's place is what the player remembers, so it
+   must not move when the window changes shape. */
+.board {
+  display: grid;
+  grid-template: repeat(4, 1fr) / repeat(4, 1fr);
+  gap: var(--gap);
+  width: 100%;
+  height: 100%;
+}
+
+/* ------------------------------------------------------------------ cards */
+
+.card {
+  /* Half a turn, and how far away the card is seen from as it turns. */
+  --half: calc(var(--flip) / 2);
+  --far: calc(var(--side) * 4);
+  /* How a found pair's face changes: see .is-found below. */
+  --put-away:
+    border-color 0.25s var(--settle),
+    box-shadow 0.25s var(--settle),
+    background-color 0.25s var(--settle);
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 18%;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: calc(var(--side) * 0.56);
+  line-height: 1;
+  cursor: pointer;
+  transition: translate 0.15s;
+  /* pairs.js numbers the cards with --place, so they land one after another. */
+  animation: deal 0.3s calc(var(--place, 0) * 20ms) backwards;
+}
+
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+.card:focus-visible {
+  outline: 4px solid var(--hue-6);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .card:not(.is-found):hover {
+    translate: 0 -0.12rem;
+  }
+}
+
+.card-back,
+.card-front {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: var(--edge) solid var(--ink);
+  border-radius: 18%;
+  box-shadow: 0 var(--lift) 0 var(--ink);
+  /* The button takes the press, whichever side is up. A side that is edge on
+     would otherwise catch presses meant for the cards above and below it. */
+  pointer-events: none;
+}
+
+/* Turning over. The side that is showing swings away until it is edge on,
+   then the other side swings in from there. Each rule below is the way a side
+   moves on its way to that state: the side that leaves goes at once, the side
+   that arrives waits half the time, and they change places (visibility) at
+   the halfway point. Only one side is ever in view, which needs none of the
+   3D that browsers disagree about inside a button. pairs.js sets --flip to
+   the time a turn takes. */
+.card-back {
+  background: var(--hue-7);
+  color: var(--hue-3);
+  transform: perspective(var(--far)) rotateY(0deg);
+  transition: transform var(--half) ease-out var(--half), visibility 0s var(--half);
+}
+
+.card-front {
+  visibility: hidden;
+  background: var(--card);
+  /* Emoji come from the system's colour font. */
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  transform: perspective(var(--far)) rotateY(-90deg);
+  transition: transform var(--half) ease-in, visibility 0s var(--half), var(--put-away);
+}
+
+.is-up .card-back {
+  visibility: hidden;
+  transform: perspective(var(--far)) rotateY(90deg);
+  transition: transform var(--half) ease-in, visibility 0s var(--half);
+}
+
+.is-up .card-front {
+  visibility: visible;
+  transform: perspective(var(--far)) rotateY(0deg);
+  transition:
+    transform var(--half) ease-out var(--half),
+    visibility 0s var(--half),
+    var(--put-away);
+}
+
+.card-back svg {
+  width: 46%;
+  height: 46%;
+  overflow: visible;
+}
+
+.picture {
+  transition: opacity 0.25s var(--settle);
+}
+
+/* A found pair stays face up, pressed flat and faded, and can't be turned
+   again. */
+.card.is-found {
+  translate: 0 var(--lift);
+  cursor: default;
+  transition: translate 0.25s var(--settle);
+}
+
+.is-found .card-front {
+  border-color: color-mix(in oklab, var(--muted) 45%, transparent);
+  box-shadow: 0 0 0 transparent;
+  background-color: transparent;
+}
+
+.is-found .picture {
+  opacity: 0.45;
+}
+
+.fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.spark {
+  position: absolute;
+  width: calc(var(--side) * 0.16);
+  height: calc(var(--side) * 0.16);
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+}
+
+/* -------------------------------------------------------------- round won */
+
+.won {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: none;
+  justify-items: center;
+  gap: clamp(0.25rem, 1.5vmin, 0.6rem);
+  width: max-content;
+  max-width: 100%;
+  padding: clamp(1rem, 4vmin, 1.75rem) clamp(1rem, 5vmin, 2.25rem) clamp(1.25rem, 5vmin, 2rem);
+  border: 3px solid var(--ink);
+  border-radius: 1.75rem;
+  background: var(--card);
+  box-shadow: 0 0.4rem 0 var(--ink);
+  text-align: center;
+  translate: -50% -50%;
+  animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.is-won .won {
+  display: grid;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.94);
+  }
+}
+
+.won p {
+  margin: 0;
+}
+
+.won-art {
+  display: flex;
+  align-items: center;
+  gap: 0.1em;
+  font-size: clamp(1.75rem, 8vmin, 3rem);
+  line-height: 1;
+}
+
+.won-art svg {
+  width: 1em;
+  height: 1em;
+  overflow: visible;
+  filter: drop-shadow(0 0.05em 0 var(--depth));
+}
+
+.won-art svg:first-child { rotate: -12deg; translate: 0 0.12em; }
+.won-art svg:last-child { rotate: 12deg; translate: 0 0.12em; }
+
+.won-big {
+  font-size: clamp(1.75rem, 7vmin, 3rem);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.won-small {
+  color: var(--muted);
+  font-size: clamp(1rem, 3vmin, 1.25rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.won .play-button {
+  margin-top: clamp(0.5rem, 2.5vmin, 1rem);
+  font-size: clamp(1.35rem, 5.5vmin, 2.25rem);
+}
+
+/* ------------------------------------------------------------------ start */
+
+.start {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: clamp(1rem, 4vmin, 2rem);
+  padding: var(--gutter);
+  text-align: center;
+}
+
+.is-started .start {
+  display: none;
+}
+
+/* Nothing is dealt until Start. */
+body:not(.is-started) .stage {
+  display: none;
+}
+
+.start-title {
+  display: flex;
+  margin: 0;
+  font-size: clamp(3rem, 15vmin, 7.5rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.start-title span {
+  text-shadow: 0 0.05em 0 var(--depth);
+}
+
+.start-title span:nth-child(odd) { rotate: -5deg; }
+.start-title span:nth-child(even) { rotate: 4deg; }
+
+/* Start, and Play again once a round is won. */
+.play-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.4em 1.2em 0.45em 0.95em;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--hue-4);
+  box-shadow: 0 0.2em 0 var(--ink);
+  /* Dark on green in both themes; --ink turns light at night. */
+  color: #17132b;
+  font: inherit;
+  font-size: clamp(1.75rem, 7vmin, 3.25rem);
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: translate 0.12s, box-shadow 0.12s;
+}
+
+.play-button:hover {
+  translate: 0 -0.04em;
+  box-shadow: 0 0.24em 0 var(--ink);
+}
+
+.play-button:active {
+  translate: 0 0.14em;
+  box-shadow: 0 0.06em 0 var(--ink);
+}
+
+.play-button:focus-visible {
+  outline: 4px solid var(--hue-6);
+  outline-offset: 5px;
+}
+
+.play-button svg {
+  width: 0.85em;
+  height: 0.85em;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.start-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(1rem, 3vmin, 1.4rem);
+}
+
+/* No Esc key on a phone or tablet. */
+@media (hover: none) and (pointer: coarse) {
+  .with-keyboard {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------- time up */
+
+/* The session's time is up: the cards make way for a quiet goodbye. */
+.done {
+  position: fixed;
+  inset: 0;
+  display: none;
+  place-content: center;
+  justify-items: center;
+  gap: clamp(0.5rem, 2vmin, 1rem);
+  padding: var(--gutter);
+  text-align: center;
+  animation: settle 0.8s ease-out backwards;
+}
+
+.is-over .done {
+  display: grid;
+}
+
+/* One way on from here, the button a grown-up holds. */
+.is-over .stage,
+.is-over .controls {
+  display: none;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+  }
+}
+
+.done p {
+  margin: 0;
+}
+
+.done-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(5rem, 26vmin, 12rem);
+  line-height: 1;
+}
+
+.done-art svg {
+  width: 1em;
+  height: 1em;
+  overflow: visible;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 8;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0.05em 0 var(--depth));
+}
+
+/* A small star on either side of the moon, one high and one low. */
+.done-art svg:first-child,
+.done-art svg:last-child {
+  width: 0.3em;
+  height: 0.3em;
+}
+
+.done-art svg:first-child { translate: 0 -0.3em; rotate: -10deg; }
+.done-art svg:last-child { translate: 0 0.2em; rotate: 12deg; }
+
+.done-big {
+  font-size: clamp(2.25rem, 9vmin, 5.5rem);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.done-small {
+  color: var(--muted);
+  font-size: clamp(1rem, 3vmin, 1.5rem);
+}
+
+/* For the grown-up, so it is plain and easy for a child to pass over. */
+.again {
+  position: relative;
+  overflow: hidden;
+  margin-top: clamp(1.5rem, 6vmin, 3rem);
+  padding: 0.6em 1.2em;
+  border: 2px solid var(--muted);
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: clamp(1rem, 3vmin, 1.4rem);
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+/* Fills up while it is held, to show the hold is counting. pairs.js sets
+   --hold to the time it takes. */
+.again::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklab, var(--ink) 20%, transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.again.is-held::before {
+  transform: none;
+  transition: transform var(--hold) linear;
+}
+
+/* --------------------------------------------------------------- controls */
+
+.controls {
+  position: fixed;
+  top: max(0.75rem, env(safe-area-inset-top));
+  right: max(0.75rem, env(safe-area-inset-right));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+/* How much of the session is left, for the grown-up. Empty until Start. */
+.time-left {
+  display: grid;
+  place-items: center;
+  height: 2.75rem;
+  padding-inline: 0.9rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--paper) 82%, transparent);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.time-left:empty {
+  display: none;
+}
+
+.control {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--paper) 82%, transparent);
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.15s, background-color 0.15s;
+}
+
+.control:hover {
+  background: color-mix(in oklab, var(--ink) 10%, var(--paper));
+  color: var(--ink);
+}
+
+.control[hidden] {
+  display: none;
+}
+
+.control svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.control[aria-pressed="true"] .when-off,
+.control[aria-pressed="false"] .when-on {
+  display: none;
+}
+
+.sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------- reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  /* A card changes sides with a short fade instead of a turn. */
+  .card-back,
+  .card-front,
+  .is-up .card-back,
+  .is-up .card-front {
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.15s, var(--put-away);
+  }
+
+  .card-front,
+  .is-up .card-back {
+    opacity: 0;
+  }
+
+  .is-up .card-front {
+    opacity: 1;
+  }
+
+  .card {
+    animation: none;
+    transition: none;
+  }
+
+  .card.is-found {
+    transition: translate 0s var(--settle);
+  }
+
+  .won {
+    animation: none;
+  }
+
+  .play-button {
+    transition: none;
+  }
+
+  .done {
+    animation: none;
+  }
+
+  /* The hold still has to show that it is counting: darken in place instead
+     of sweeping across. */
+  .again::before {
+    transform: none;
+    opacity: 0;
+  }
+
+  .again.is-held::before {
+    opacity: 1;
+    transition: opacity var(--hold) linear;
+  }
+}

@@ -23,6 +23,26 @@ For the grown-up:
   work by mouse or touch only, and the time left shows beside them. They hide
   while the keyboard is busy; move the mouse to bring them back.
 
+## Pairs
+
+Sixteen cards lie face down: eight pictures, two cards of each. Turn a card
+over to see its picture. Only one card shows at a time, so turning over another
+hides the first, unless the two match: then both stay face up and are put
+away. The round is over when every pair has been found.
+
+A small stopwatch above the cards starts with the first card and stops with
+the last pair, so it shows how long the round took. Play again deals a new
+round, as many as fit in the session.
+
+A card turns with a click, a tap, or the arrow keys and Enter or Space. Each
+picture plays its own note.
+
+For the grown-up:
+
+- Start goes full screen. Press Esc to leave.
+- The controls in the top right corner (all games, sound, full screen) work by
+  mouse or touch only, and the time left shows beside them.
+
 ## Time limit
 
 Every session lasts 10 minutes. When the time is up the game says "All done!"
@@ -60,7 +80,8 @@ in `wrangler.jsonc`.
    `--hue-1` to `--hue-8`) and light/dark support.
 3. Add a card for it to the list in `public/index.html`.
 4. End the game when the session's time is up. `/shared/session.js` has the
-   limit and the countdown; Keysmash shows how to use them.
+   limit and the countdown; Keysmash and Pairs show how to use them.
+5. For sound, `/shared/sound.js` is a small synth that plays soft notes.
 
 ## Credits
 

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Pairs · Arcade</title>
+    <meta name="description" content="Turn the cards over and find the two that match.">
+    <meta name="theme-color" content="#fff6e6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#17132b" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="/shared/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/shared/base.css">
+    <link rel="stylesheet" href="pairs.css">
+    <script type="module" src="pairs.js"></script>
+  </head>
+  <body>
+    <!-- Shown first. A browser only goes full screen from a real click, tap or
+         key press, so the game waits here for one. -->
+    <div class="start">
+      <h1 class="start-title" aria-label="Pairs">
+        <span class="hue-1" aria-hidden="true">P</span><span class="hue-3" aria-hidden="true">a</span><span class="hue-4" aria-hidden="true">i</span><span class="hue-6" aria-hidden="true">r</span><span class="hue-7" aria-hidden="true">s</span>
+      </h1>
+      <button class="play-button" id="start-button" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+        Start
+      </button>
+      <!-- pairs.js fills in the number if the settings page has changed it. -->
+      <p class="start-note">
+        Plays for <span id="limit">10</span> minutes.
+        <span id="start-note">Opens full screen. <span class="with-keyboard">Press Esc to leave.</span></span>
+      </p>
+    </div>
+
+    <main class="stage">
+      <div class="table">
+        <!-- Starts with the first card turned and stops with the last pair. -->
+        <p class="clock" id="clock" role="timer" aria-label="Time taken">0:00</p>
+        <!-- pairs.js deals sixteen cards here, each one a button. -->
+        <div class="board" id="board"></div>
+        <!-- Sparks from a pair that has just been found. -->
+        <div class="fx" id="fx" aria-hidden="true"></div>
+        <!-- Shown when every pair has been found. -->
+        <div class="won">
+          <div class="won-art" aria-hidden="true">
+            <svg class="hue-1" viewBox="0 0 100 100"><use href="#mark-star"/></svg>
+            <svg class="hue-3" viewBox="0 0 100 100"><use href="#mark-star"/></svg>
+            <svg class="hue-5" viewBox="0 0 100 100"><use href="#mark-star"/></svg>
+          </div>
+          <p class="won-big">You did it!</p>
+          <p class="won-small" role="status">Every pair found in <span id="took">0:00</span></p>
+          <button class="play-button" id="deal" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+            Play again
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Shown when the session's time is up. Nothing can be turned over here;
+         a grown-up holds the button to get back to the start screen. -->
+    <div class="done">
+      <div class="done-art" aria-hidden="true">
+        <svg class="hue-6" viewBox="0 0 100 100"><use href="#mark-star"/></svg>
+        <svg class="hue-3" viewBox="0 0 100 100"><path d="M40.6 22.3A33 33 0 1 0 77.4 61.5 27 27 0 0 1 40.6 22.3Z"/></svg>
+        <svg class="hue-8" viewBox="0 0 100 100"><use href="#mark-star"/></svg>
+      </div>
+      <p class="done-big">All done!</p>
+      <p class="done-small">Time for something else.</p>
+      <button class="again" id="again" type="button" tabindex="-1">Hold to play again</button>
+    </div>
+
+    <!-- For grown-ups, by mouse or touch only, so that a child playing with
+         the keyboard can't wander onto them. -->
+    <nav class="controls" aria-label="Game controls">
+      <span class="time-left" id="time-left"></span>
+      <a class="control" href="/" tabindex="-1" aria-label="All games" title="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-6v-6h-4v6H4z"/></svg>
+      </a>
+      <button class="control" id="sound" type="button" tabindex="-1" aria-label="Sound" aria-pressed="true" title="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/>
+          <path class="when-on" d="M15.5 9.5q1.8 2.5 0 5M18 7q3.6 5 0 10"/>
+          <path class="when-off" d="m16 9.5 5 5m0-5-5 5"/>
+        </svg>
+      </button>
+      <button class="control" id="fullscreen" type="button" tabindex="-1" aria-label="Full screen" aria-pressed="false" title="Full screen">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="when-off" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>
+          <path class="when-on" d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/>
+        </svg>
+      </button>
+    </nav>
+
+    <!-- The star on the back of every card. pairs.js stamps it with <use>. -->
+    <svg class="sprite" aria-hidden="true">
+      <symbol id="mark-star" viewBox="0 0 100 100">
+        <path fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"
+          d="M50 14 60 38.2 86.1 40.3 66.2 57.3 72.3 82.7 50 69 27.7 82.7 33.8 57.3 13.9 40.3 40 38.2Z"/>
+      </symbol>
+    </svg>
+  </body>
+</html>
