@@ -46,10 +46,15 @@ revert, so that `main` and production agree again.
 ## Repository settings
 
 `main` is protected by the ruleset in `.github/rulesets/protect-main.json`:
-changes need a pull request with a green `Test` check, and force pushes and
-deletion are blocked. Nobody is exempt, the owner included.
+changes need an up-to-date pull request with a green `Test` check, and force
+pushes and deletion are blocked. Nobody is exempt, the owner included.
 
-GitHub does not read that file by itself. It is a copy to import (Settings →
-Rules → Rulesets → New ruleset → Import a ruleset), so change the file and the
-setting together. The check is matched by name: if the `Test` job in
-`.github/workflows/ci.yml` is renamed, rename it in the ruleset too.
+Under Settings → General → Pull Requests, rebase merging is used, with
+**Always suggest updating pull request branches**, **Allow auto-merge**, and
+**Automatically delete head branches** turned on.
+
+GitHub does not read `.github/rulesets/protect-main.json` by itself. It is a
+copy to import (Settings → Rules → Rulesets → New ruleset → Import a ruleset),
+so change the file and the setting together. The check is matched by name: if
+the `Test` job in `.github/workflows/ci.yml` is renamed, rename it in the
+ruleset too.
