@@ -38,7 +38,7 @@
           <span class="letter" id="letter" aria-hidden="true"></span>
           <span class="showcase" id="showcase" aria-hidden="true">
             <span class="picture" id="picture"></span>
-            <span class="word" id="word"><span class="word-lead" id="word-lead"></span><span class="word-rest" id="word-rest"></span></span>
+            <span class="word" id="word"><span id="word-before"></span><span class="word-lead" id="word-lead"></span><span id="word-after"></span></span>
           </span>
           <span class="dots" id="dots" aria-hidden="true"></span>
         </button>
@@ -95,5 +95,90 @@
         </svg>
       </button>
     </nav>
+
+    <!-- Custom pictures for words without a good single-emoji picture. -->
+    <svg class="sprite" aria-hidden="true">
+      <defs>
+        <clipPath id="quilt-clip">
+          <rect x="8" y="8" width="84" height="84" rx="14"/>
+        </clipPath>
+      </defs>
+
+      <!-- Colourful patchwork quilt -->
+      <symbol id="pic-quilt" viewBox="0 0 100 100">
+        <g clip-path="url(#quilt-clip)">
+          <rect x="8" y="8" width="28" height="28" fill="#f0476c"/>
+          <rect x="36" y="8" width="28" height="28" fill="#ffd13b"/>
+          <rect x="64" y="8" width="28" height="28" fill="#33b86b"/>
+          <rect x="8" y="36" width="28" height="28" fill="#3c82f6"/>
+          <rect x="36" y="36" width="28" height="28" fill="#ff8c38"/>
+          <rect x="64" y="36" width="28" height="28" fill="#9b6bf2"/>
+          <rect x="8" y="64" width="28" height="28" fill="#2cc4d4"/>
+          <rect x="36" y="64" width="28" height="28" fill="#f062b8"/>
+          <rect x="64" y="64" width="28" height="28" fill="#ffd13b"/>
+          <!-- Patchwork stitching -->
+          <path fill="none" stroke="#fff6e6" stroke-width="2.5" stroke-dasharray="4 4" stroke-linecap="round"
+            d="M36 10v80M64 10v80M10 36h80M10 64h80"/>
+        </g>
+        <rect x="8" y="8" width="84" height="84" rx="14" fill="none" stroke="var(--ink)" stroke-width="4.5"/>
+        <rect x="13" y="13" width="74" height="74" rx="10" fill="none" stroke="#fff6e6" stroke-width="2" stroke-dasharray="4 4" opacity="0.85"/>
+      </symbol>
+
+      <!-- Rainbow xylophone with mallets -->
+      <symbol id="pic-xylophone" viewBox="0 0 100 100">
+        <!-- Wooden frame rails -->
+        <path fill="none" stroke="#9e6233" stroke-width="8" stroke-linecap="round" d="M12 42 88 49M12 79 88 72"/>
+        <!-- Six rainbow bars, tallest on the left -->
+        <rect x="8" y="29" width="12" height="62" rx="5.5" fill="#f0476c"/>
+        <rect x="23" y="32" width="12" height="56" rx="5.5" fill="#f7861c"/>
+        <rect x="38" y="35" width="12" height="50" rx="5.5" fill="#f5c400"/>
+        <rect x="53" y="38" width="12" height="44" rx="5.5" fill="#33b86b"/>
+        <rect x="68" y="41" width="12" height="38" rx="5.5" fill="#3c82f6"/>
+        <rect x="83" y="44" width="11" height="32" rx="5" fill="#8c5cf2"/>
+        <!-- Shiny pegs -->
+        <g fill="#fff6e6" opacity="0.9">
+          <circle cx="14" cy="40" r="2.2"/><circle cx="14" cy="80" r="2.2"/>
+          <circle cx="29" cy="42" r="2.2"/><circle cx="29" cy="78" r="2.2"/>
+          <circle cx="44" cy="44" r="2.2"/><circle cx="44" cy="76" r="2.2"/>
+          <circle cx="59" cy="46" r="2.2"/><circle cx="59" cy="74" r="2.2"/>
+          <circle cx="74" cy="48" r="2.2"/><circle cx="74" cy="72" r="2.2"/>
+          <circle cx="88.5" cy="50" r="2"/><circle cx="88.5" cy="70" r="2"/>
+        </g>
+        <!-- Two playful mallets above -->
+        <path fill="none" stroke="#c7884e" stroke-width="4.5" stroke-linecap="round" d="M22 10 42 25M78 10 58 25"/>
+        <circle cx="44" cy="26" r="6" fill="#f0476c"/>
+        <circle cx="56" cy="26" r="6" fill="#3c82f6"/>
+      </symbol>
+
+      <!-- Real jacket zipper with open top, golden teeth, and pull tab -->
+      <symbol id="pic-zipper" viewBox="0 0 100 100">
+        <!-- Left & right fabric panels opening in a V at the top -->
+        <path fill="#3c82f6" d="M12 10h20l14 30v50H12a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6Z"/>
+        <path fill="#3c82f6" d="M88 10H68L54 40v50h34a6 6 0 0 0 6-6V16a6 6 0 0 0-6-6Z"/>
+        <!-- Fabric tape edges -->
+        <path fill="none" stroke="#255dc2" stroke-width="4" stroke-linecap="round" d="M32 12 46 40v48M68 12 54 40v48"/>
+        <!-- Open V teeth (left & right) -->
+        <g fill="#ffd13b" stroke="#c98c00" stroke-width="1.2">
+          <rect x="30" y="14" width="9" height="4.5" rx="2" transform="rotate(-22 34 16)"/>
+          <rect x="34.5" y="23" width="9" height="4.5" rx="2" transform="rotate(-22 39 25)"/>
+          <rect x="61" y="14" width="9" height="4.5" rx="2" transform="rotate(22 65 16)"/>
+          <rect x="56.5" y="23" width="9" height="4.5" rx="2" transform="rotate(22 61 25)"/>
+          <!-- Interlocked closed teeth -->
+          <rect x="43" y="46" width="9" height="4.5" rx="2"/>
+          <rect x="48" y="51.5" width="9" height="4.5" rx="2"/>
+          <rect x="43" y="57" width="9" height="4.5" rx="2"/>
+          <rect x="48" y="62.5" width="9" height="4.5" rx="2"/>
+          <rect x="43" y="68" width="9" height="4.5" rx="2"/>
+          <rect x="48" y="73.5" width="9" height="4.5" rx="2"/>
+          <rect x="43" y="79" width="9" height="4.5" rx="2"/>
+          <rect x="48" y="84.5" width="9" height="4.5" rx="2"/>
+        </g>
+        <!-- Slider head and pull tab -->
+        <rect x="42" y="30" width="16" height="15" rx="5" fill="#ffd13b" stroke="#2a2342" stroke-width="3.2"/>
+        <path fill="#f7a81c" stroke="#2a2342" stroke-width="3.2" stroke-linejoin="round"
+          d="M44 43h12l2.5 19a6.5 6.5 0 0 1-6.5 6.5h-4a6.5 6.5 0 0 1-6.5-6.5L44 43Z"/>
+        <circle cx="50" cy="58" r="3.2" fill="#fff6e6" stroke="#2a2342" stroke-width="2.4"/>
+      </symbol>
+    </svg>
   </body>
 </html>

@@ -7,8 +7,9 @@
 export const MODES = /** @type {const} */ (['seq', 'random']);
 export const HUES = 8; // .hue-1 to .hue-8 in shared/base.css
 
-// Each letter has a few concrete things a small child can name. Every picture
-// is a single code point drawn in colour by default, and none is used twice.
+// Each letter has three concrete things a small child can name. Every picture
+// is either a single code point emoji drawn in colour by default, or an inline
+// SVG symbol (`icon`) in index.html, and none is used twice.
 export const ALPHABET = [
   {
     letter: 'A',
@@ -86,7 +87,7 @@ export const ALPHABET = [
     letter: 'J',
     items: [
       { picture: '🧃', word: 'Juice' },
-      { picture: '🧩', word: 'Jigsaw' },
+      { picture: '🫙', word: 'Jar' },
       { picture: '🧥', word: 'Jacket' },
     ],
   },
@@ -119,7 +120,7 @@ export const ALPHABET = [
     items: [
       { picture: '🍜', word: 'Noodles' },
       { picture: '🥜', word: 'Nut' },
-      { picture: '👃', word: 'Nose' },
+      { picture: '🐽', word: 'Nose' },
     ],
   },
   {
@@ -143,7 +144,7 @@ export const ALPHABET = [
     items: [
       { picture: '👸', word: 'Queen' },
       { picture: '🤫', word: 'Quiet' },
-      { picture: '❓', word: 'Question' },
+      { icon: 'quilt', word: 'Quilt' },
     ],
   },
   {
@@ -197,8 +198,9 @@ export const ALPHABET = [
   {
     letter: 'X',
     items: [
-      { picture: '🩻', word: 'X-ray' },
+      { icon: 'xylophone', word: 'Xylophone' },
       { picture: '🎄', word: 'Xmas tree' },
+      { picture: '🦊', word: 'Fox' },
     ],
   },
   {
@@ -213,7 +215,7 @@ export const ALPHABET = [
     letter: 'Z',
     items: [
       { picture: '🦓', word: 'Zebra' },
-      { picture: '🤐', word: 'Zipper' },
+      { icon: 'zipper', word: 'Zipper' },
       { picture: '💤', word: 'Zzz' },
     ],
   },
@@ -318,8 +320,10 @@ export function current(state) {
   return {
     letter: entry.letter,
     letterIndex: state.letterIndex,
-    picture: item.picture,
+    picture: item.picture ?? null,
+    icon: item.icon ?? null,
     word: item.word,
+    highlightIndex: item.word.toUpperCase().indexOf(entry.letter),
     itemIndex: state.itemIndex,
     itemCount: entry.items.length,
     hue: hueFor(state.letterIndex),
