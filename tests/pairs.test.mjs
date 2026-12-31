@@ -211,7 +211,7 @@ test('the page has what pairs.js looks for', async () => {
   const html = await page('pairs/index.html');
   const script = await page('pairs/pairs.js');
   const ids = [...script.matchAll(/getElementById\('([^']+)'\)/g)].map((match) => match[1]);
-  assert.ok(ids.length > 5);
+  assert.ok(ids.length >= 5);
   for (const id of ids) assert.ok(html.includes(`id="${id}"`), `no element with id "${id}"`);
   assert.ok(html.includes('id="mark-star"'), 'missing the star for the back of the cards');
 });

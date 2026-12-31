@@ -2,18 +2,15 @@
 // key, and shows what game.js says came of it.
 
 import { clockLabel, newRound, noteFor, turn } from './game.js';
-import { deadlineFor, leftLabel, limitLabel, readLimit, timeLeft } from '../shared/session.js';
+import { setupShell } from '../shared/shell.js';
 import * as sound from '../shared/sound.js';
 
 const COLUMNS = 4; // the board in pairs.css is four cards across
 const HUES = 8; // .hue-1 to .hue-8 in base.css
 const SPARKS = 6;
-const TICK_MS = 250; // often enough that the stopwatch never skips a second
 const FLIP_MS = 320; // how long a card takes to turn over
 const WON_MS = 900; // how long the last pair is left to be looked at
 const PAUSE_MS = 600; // how long Play again waits before it can be pressed
-const HOLD_MS = 2000; // how long a grown-up holds the button to play again
-const MUTED_KEY = 'pairs:muted';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 // How far along the row of cards each arrow key goes.
 const STEPS = new Map([
@@ -29,19 +26,8 @@ const fx = document.getElementById('fx');
 const clock = document.getElementById('clock');
 const tookText = document.getElementById('took');
 const dealButton = document.getElementById('deal');
-const soundButton = document.getElementById('sound');
-const fullscreenButton = document.getElementById('fullscreen');
-const startButton = document.getElementById('start-button');
-const limitText = document.getElementById('limit');
-const timeLeftLabel = document.getElementById('time-left');
-const againButton = document.getElementById('again');
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-let started = false;
-let over = false; // the session's time is up
-let deadline = 0;
-let ticker = 0;
-let holding = 0;
 let winning = 0;
 let round = null;
 let cards = []; // the buttons on the table, in the order of round.cards
@@ -50,28 +36,21 @@ let wonAt = 0; // when its last pair was found, 0 before that
 let offeredAt = 0; // when Play again came up
 let hue = Math.floor(Math.random() * HUES);
 
-// ------------------------------------------------------------------- start
-
-// Until this runs the page is an ordinary web page showing a Start button.
-// Starting has to come from a real click, tap or key press, because that is
-// the only time a browser lets a page go full screen.
-function start() {
-  if (started) return;
-  started = true;
-  body.classList.add('is-started');
-  enterFullscreen();
-  deadline = deadlineFor(readLimit(), Date.now());
-  dealRound();
-  ticker = window.setInterval(tick, TICK_MS);
-  tick();
-}
-
-function enterFullscreen() {
-  if (!document.fullscreenEnabled || document.fullscreenElement) return;
-  document.documentElement
-    .requestFullscreen({ navigationUI: 'hide' })
-    .catch(() => {}); // the browser said no; play in the window instead
-}
+const shell = setupShell({
+  onStart: dealRound,
+  onTick(now) {
+    if (!turnedAt || wonAt) return;
+    const text = clockLabel(now - turnedAt);
+    if (clock.textContent !== text) clock.textContent = text;
+  },
+  onFinish() {
+    window.clearTimeout(winning);
+    cards = [];
+    board.replaceChildren();
+    fx.replaceChildren();
+    body.classList.remove('is-won');
+  },
+});
 
 // ------------------------------------------------------------------- round
 
@@ -135,7 +114,7 @@ function draw(index) {
 
 function play(card) {
   const index = cards.indexOf(card);
-  if (!started || over || index < 0) return;
+  if (!shell.active || index < 0) return;
   const result = turn(round, index);
   if (result.kind === 'found') return; // put away already
 
@@ -242,72 +221,6 @@ function sparkle(card) {
   }
 }
 
-// ----------------------------------------------------------------- session
-
-// A session lasts 1 minute, unless the settings page says otherwise, however
-// many rounds fit in it. Both clocks go by the clock on the wall, because
-// timers slow down in a background tab and stop while a laptop sleeps.
-function tick() {
-  const now = Date.now();
-  const left = timeLeft(deadline, now);
-  if (left <= 0) {
-    finish();
-    return;
-  }
-  write(timeLeftLabel, leftLabel(left));
-  if (turnedAt && !wonAt) write(clock, clockLabel(now - turnedAt));
-}
-
-// Most ticks change nothing; leave the page alone on those.
-function write(element, text) {
-  if (element.textContent !== text) element.textContent = text;
-}
-
-// Time is up: put the cards away and say so. From here taps and keys do
-// nothing, and full screen stays on.
-function finish() {
-  window.clearInterval(ticker);
-  window.clearTimeout(winning);
-  over = true;
-  cards = [];
-  board.replaceChildren();
-  fx.replaceChildren();
-  timeLeftLabel.textContent = '';
-  body.classList.remove('is-won');
-  body.classList.add('is-over');
-  if (document.hidden) return; // nobody is looking; end quietly
-  sound.note(79, { length: 0.9, gain: 0.2 });
-  sound.note(76, { delay: 0.35, length: 0.9, gain: 0.2 });
-  sound.note(72, { delay: 0.7, length: 1.4, gain: 0.2 });
-}
-
-// Back to the start screen, where a grown-up can start another session.
-function reset() {
-  letGo();
-  started = false;
-  over = false;
-  body.classList.remove('is-started', 'is-over');
-}
-
-// Playing again is the grown-up's call, so the button takes a steady hold,
-// which small hands rarely manage by accident.
-function hold(event) {
-  if (!event.isPrimary || event.button !== 0) return;
-  letGo();
-  againButton.classList.add('is-held');
-  holding = window.setTimeout(reset, HOLD_MS);
-}
-
-function letGo() {
-  window.clearTimeout(holding);
-  againButton.classList.remove('is-held');
-}
-
-// Tell the grown-up on the start screen how long the game will play.
-function showLimit() {
-  limitText.textContent = limitLabel(readLimit());
-}
-
 // ------------------------------------------------------------------- input
 
 // A card turns the moment it is pressed, without waiting for the finger to
@@ -328,13 +241,13 @@ function onClick(event) {
 }
 
 function onKeyDown(event) {
-  if (over || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (shell.over || event.ctrlKey || event.metaKey || event.altKey) return;
   const press = event.key === 'Enter' || event.key === ' ';
-  if (!started) {
+  if (!shell.started) {
     // On the start screen Enter or Space starts the game, like the button.
     if (!press) return;
     event.preventDefault();
-    start();
+    shell.start();
     return;
   }
   if (press) {
@@ -364,12 +277,6 @@ function walk(step) {
   cards[to].focus();
 }
 
-// Once the game has started, nothing the browser would do by itself is wanted.
-function swallow(event) {
-  if (started) event.preventDefault();
-}
-
-startButton.addEventListener('click', start);
 dealButton.addEventListener('click', () => {
   // Play again comes up where cards were being tapped a moment ago. A tap
   // that was on its way to a card must not deal a new round and wipe the time
@@ -379,68 +286,5 @@ dealButton.addEventListener('click', () => {
 board.addEventListener('pointerdown', onPointerDown);
 board.addEventListener('click', onClick);
 window.addEventListener('keydown', onKeyDown);
-window.addEventListener('contextmenu', swallow); // a long press on a card
-// A trackpad is easy to brush: no pinch-zoom, no swiping back.
-window.addEventListener('wheel', swallow, { passive: false });
-window.addEventListener('gesturestart', swallow); // Safari's pinch
-// Coming back to the tab, or waking the laptop: don't wait for the next tick.
-document.addEventListener('visibilitychange', () => {
-  if (started && !over && !document.hidden) tick();
-});
-// The Back button can bring this page back as it was, from before a visit to
-// the settings page.
-window.addEventListener('pageshow', showLimit);
-
-againButton.style.setProperty('--hold', `${HOLD_MS}ms`);
-againButton.addEventListener('pointerdown', hold);
-for (const type of ['pointerup', 'pointerleave', 'pointercancel']) {
-  againButton.addEventListener(type, letGo);
-}
-
-// ---------------------------------------------------------------- controls
-
-function setMuted(muted) {
-  sound.setMuted(muted);
-  soundButton.setAttribute('aria-pressed', String(!muted));
-}
-
-function readMuted() {
-  try {
-    return localStorage.getItem(MUTED_KEY) === '1';
-  } catch {
-    return false; // storage can be blocked; sound just starts on
-  }
-}
-
-soundButton.addEventListener('click', () => {
-  const muted = soundButton.getAttribute('aria-pressed') === 'true';
-  setMuted(muted);
-  try {
-    localStorage.setItem(MUTED_KEY, muted ? '1' : '0');
-  } catch {
-    // not remembered, still muted for now
-  }
-});
-
-if (document.fullscreenEnabled) {
-  fullscreenButton.addEventListener('click', () => {
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    else enterFullscreen();
-  });
-  document.addEventListener('fullscreenchange', () => {
-    fullscreenButton.setAttribute('aria-pressed', String(Boolean(document.fullscreenElement)));
-  });
-} else {
-  // An iPhone, for one. Start still starts the game, just in the page.
-  fullscreenButton.hidden = true;
-  document.getElementById('start-note').hidden = true;
-}
-
-// Keep focus off the controls so the next key press can't trigger one.
-for (const control of document.querySelectorAll('.control')) {
-  control.addEventListener('click', () => control.blur());
-}
 
 document.documentElement.style.setProperty('--flip', `${FLIP_MS}ms`);
-showLimit();
-setMuted(readMuted());
