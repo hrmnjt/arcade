@@ -43,6 +43,20 @@ For the grown-up:
 - The controls in the top right corner (all games, sound, full screen) work by
   mouse or touch only, and the time left shows beside them.
 
+## ABC
+
+One big letter at a time with a picture and a word to match, and a couple of
+pictures for each letter. Tap the card or press any non-letter key to move on;
+press A–Z to jump straight to that letter and see another picture for it.
+
+For the grown-up:
+
+- Start goes full screen. Press Esc to leave.
+- The controls in the top right corner (order, all games, sound, full screen)
+  work by mouse or touch only, and the time left shows beside them. Use the
+  order button (`A–Z` / `Random`) to switch between sequential and random order
+  at any time during play.
+
 ## Time limit
 
 Every session lasts 1 minute. When the time is up the game says "All done!"

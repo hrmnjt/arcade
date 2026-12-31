@@ -118,7 +118,7 @@ test('the settings page offers exactly these lengths, with the default picked', 
 });
 
 test('each game states the default on its start screen and offers no choice', async () => {
-  for (const game of ['keysmash', 'pairs']) {
+  for (const game of ['keysmash', 'pairs', 'abc']) {
     const html = await page(`${game}/index.html`);
     assert.ok(html.includes(`Plays for <span id="limit">${limitLabel(DEFAULT_LIMIT)}</span>.`), game);
     assert.ok(!html.includes('type="radio"'), game);
@@ -129,7 +129,7 @@ test('each game loads the shared shell stylesheet and elements', async () => {
   const shell = await page('shared/shell.js');
   const ids = [...shell.matchAll(/getElementById\('([^']+)'\)/g)].map((match) => match[1]);
   assert.ok(ids.length >= 7);
-  for (const game of ['keysmash', 'pairs']) {
+  for (const game of ['keysmash', 'pairs', 'abc']) {
     const html = await page(`${game}/index.html`);
     assert.ok(html.includes('href="/shared/game.css"'), `${game} should link /shared/game.css`);
     for (const id of ids) assert.ok(html.includes(`id="${id}"`), `${game} missing id="${id}"`);
