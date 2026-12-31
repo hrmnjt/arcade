@@ -9,14 +9,16 @@ import * as sound from '../shared/sound.js';
 
 const SPARKS = 7;
 const MAX_SPARKS = 21; // keep rapid key presses gentle on the eyes
+const SVG_NS = 'http://www.w3.org/2000/svg';
 
 const stage = document.getElementById('stage');
 const cardButton = document.getElementById('card');
 const letterEl = document.getElementById('letter');
 const showcaseEl = document.getElementById('showcase');
 const pictureEl = document.getElementById('picture');
+const wordBeforeEl = document.getElementById('word-before');
 const wordLeadEl = document.getElementById('word-lead');
-const wordRestEl = document.getElementById('word-rest');
+const wordAfterEl = document.getElementById('word-after');
 const dotsEl = document.getElementById('dots');
 const fx = document.getElementById('fx');
 const announceEl = document.getElementById('announce');
@@ -52,10 +54,12 @@ function render(card, { fresh = false, sameLetter = false } = {}) {
   letterEl.className = `letter ${hueClass}`;
   letterEl.style.setProperty('--tilt', tilt);
 
-  pictureEl.textContent = card.picture;
-  wordLeadEl.textContent = card.word.slice(0, 1);
+  renderPicture(card);
+  const at = card.highlightIndex;
+  wordBeforeEl.textContent = at >= 0 ? card.word.slice(0, at) : '';
+  wordLeadEl.textContent = at >= 0 ? card.word.slice(at, at + 1) : '';
   wordLeadEl.className = `word-lead ${hueClass}`;
-  wordRestEl.textContent = card.word.slice(1);
+  wordAfterEl.textContent = at >= 0 ? card.word.slice(at + 1) : card.word;
 
   renderDots(card.itemIndex, card.itemCount, hueClass);
 
@@ -73,6 +77,19 @@ function render(card, { fresh = false, sameLetter = false } = {}) {
   } else {
     popCard();
     sparkle(pictureEl);
+  }
+}
+
+function renderPicture(card) {
+  if (card.icon) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 100 100');
+    const use = document.createElementNS(SVG_NS, 'use');
+    use.setAttribute('href', `#pic-${card.icon}`);
+    svg.append(use);
+    pictureEl.replaceChildren(svg);
+  } else {
+    pictureEl.textContent = card.picture;
   }
 }
 

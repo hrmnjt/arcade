@@ -20,19 +20,34 @@ function seeded(seed) {
   };
 }
 
-test('the alphabet has all 26 letters in order, each with multiple pictures and words', () => {
+test('the alphabet has all 26 letters in order, each with three unique pictures and words', async () => {
   assert.equal(ALPHABET.length, 26);
   const letters = ALPHABET.map((entry) => entry.letter).join('');
   assert.equal(letters, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
 
+  const html = await page('abc/index.html');
   const seenPictures = new Set();
+  const seenIcons = new Set();
   for (const entry of ALPHABET) {
-    assert.ok(entry.items.length >= 2, `${entry.letter} has only ${entry.items.length} item`);
-    for (const { picture, word } of entry.items) {
-      assert.match(picture, /^\p{Emoji_Presentation}$/u, `${entry.letter}: ${picture}`);
-      assert.ok(!seenPictures.has(picture), `duplicate picture ${picture}`);
-      seenPictures.add(picture);
-      assert.equal(word[0].toUpperCase(), entry.letter, `${word} does not start with ${entry.letter}`);
+    assert.equal(entry.items.length, 3, `${entry.letter} has ${entry.items.length} items`);
+    for (const { picture, icon, word } of entry.items) {
+      assert.ok(Boolean(picture) !== Boolean(icon), `${entry.letter} (${word}): set picture or icon`);
+      if (picture) {
+        assert.match(picture, /^\p{Emoji_Presentation}$/u, `${entry.letter}: ${picture}`);
+        assert.ok(!seenPictures.has(picture), `duplicate picture ${picture}`);
+        seenPictures.add(picture);
+      } else {
+        assert.ok(!seenIcons.has(icon), `duplicate icon ${icon}`);
+        assert.ok(html.includes(`id="pic-${icon}"`), `missing SVG symbol pic-${icon}`);
+        seenIcons.add(icon);
+      }
+      assert.ok(
+        word.toUpperCase().includes(entry.letter),
+        `${word} does not contain ${entry.letter}`,
+      );
+      if (entry.letter !== 'X') {
+        assert.equal(word[0].toUpperCase(), entry.letter, `${word} does not start with ${entry.letter}`);
+      }
     }
   }
 });

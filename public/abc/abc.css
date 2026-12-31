@@ -102,10 +102,18 @@
 }
 
 .picture {
-  display: block;
+  display: grid;
+  place-items: center;
   font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
   font-size: clamp(8rem, 36vmin, 19rem);
   line-height: 1.05;
+}
+
+.picture svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+  overflow: visible;
 }
 
 .word {
