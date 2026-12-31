@@ -45,12 +45,12 @@ For the grown-up:
 
 ## Time limit
 
-Every session lasts 10 minutes. When the time is up the game says "All done!"
+Every session lasts 1 minute. When the time is up the game says "All done!"
 and stops answering keys and taps. Hold the button on that screen for two
 seconds to get back to Start.
 
-The Settings page, linked from the front page, can change the limit to 5 or 15
-minutes. A change lasts until the tab is closed; after that it is 10 minutes
+The Settings page, linked from the front page, can change the limit to 2 or 5
+minutes. A change lasts until the tab is closed; after that it is 1 minute
 again.
 
 ## Run and test

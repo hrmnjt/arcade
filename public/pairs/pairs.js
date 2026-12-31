@@ -2,7 +2,7 @@
 // key, and shows what game.js says came of it.
 
 import { clockLabel, newRound, noteFor, turn } from './game.js';
-import { deadlineFor, leftLabel, readLimit, timeLeft } from '../shared/session.js';
+import { deadlineFor, leftLabel, limitLabel, readLimit, timeLeft } from '../shared/session.js';
 import * as sound from '../shared/sound.js';
 
 const COLUMNS = 4; // the board in pairs.css is four cards across
@@ -244,7 +244,7 @@ function sparkle(card) {
 
 // ----------------------------------------------------------------- session
 
-// A session lasts 10 minutes, unless the settings page says otherwise, however
+// A session lasts 1 minute, unless the settings page says otherwise, however
 // many rounds fit in it. Both clocks go by the clock on the wall, because
 // timers slow down in a background tab and stop while a laptop sleeps.
 function tick() {
@@ -305,7 +305,7 @@ function letGo() {
 
 // Tell the grown-up on the start screen how long the game will play.
 function showLimit() {
-  limitText.textContent = String(readLimit());
+  limitText.textContent = limitLabel(readLimit());
 }
 
 // ------------------------------------------------------------------- input

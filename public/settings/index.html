@@ -29,13 +29,13 @@
           <p>A game stops and says "All done!" when its time is up.</p>
           <!-- settings.js keeps the pick for the browser session; every game reads it. -->
           <div class="limit" role="radiogroup" aria-label="Minutes of play">
+            <label class="limit-choice"><input type="radio" name="limit" value="1" checked><span>1</span></label>
+            <label class="limit-choice"><input type="radio" name="limit" value="2"><span>2</span></label>
             <label class="limit-choice"><input type="radio" name="limit" value="5"><span>5</span></label>
-            <label class="limit-choice"><input type="radio" name="limit" value="10" checked><span>10</span></label>
-            <label class="limit-choice"><input type="radio" name="limit" value="15"><span>15</span></label>
             <span aria-hidden="true">minutes</span>
           </div>
-          <p>A change lasts until this tab is closed. After that it is 10 minutes again.</p>
-          <p class="setting-warning" id="limit-blocked" role="status" hidden>This browser is blocking storage, so games stay at 10 minutes.</p>
+          <p>A change lasts until this tab is closed. After that it is 1 minute again.</p>
+          <p class="setting-warning" id="limit-blocked" role="status" hidden>This browser is blocking storage, so games stay at 1 minute.</p>
         </section>
         <a class="button" href="/">Back to the games</a>
       </main>
