@@ -3,14 +3,16 @@
 // can check it.
 
 /** The session lengths the settings page offers, in minutes. */
-export const LIMITS = [5, 10, 15];
-export const DEFAULT_LIMIT = 10;
+export const LIMITS = [1, 2, 5];
+export const DEFAULT_LIMIT = 1;
 
 // A change made on the settings page lasts for the browser session: it is
 // kept in sessionStorage, so a tab that is closed and opened again is back to
 // the default.
 const LIMIT_KEY = 'arcade:limit';
+const SECOND_MS = 1_000;
 const MINUTE_MS = 60_000;
+const LAST_SECONDS_MS = 10_000;
 
 /**
  * Turn a picked or remembered value into a session length.
@@ -67,7 +69,16 @@ export function timeLeft(deadline, now) {
   return Math.max(0, deadline - now);
 }
 
-/** What the grown-up reads in the corner. Rounds up, so it never says 0. */
+/** How a session length reads in prose, such as "1 minute" or "5 minutes". */
+export function limitLabel(minutes) {
+  return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
+}
+
+/**
+ * What the grown-up reads in the corner. Whole minutes until the last ten
+ * seconds, then seconds. Rounds up, so it never says 0 while time is left.
+ */
 export function leftLabel(ms) {
+  if (ms <= LAST_SECONDS_MS) return `${Math.ceil(ms / SECOND_MS)} sec left`;
   return `${Math.ceil(ms / MINUTE_MS)} min left`;
 }

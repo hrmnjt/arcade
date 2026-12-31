@@ -1,10 +1,11 @@
 import { EMOJI, describeKey, noteFor } from './keys.js';
-import { deadlineFor, leftLabel, readLimit, timeLeft } from '../shared/session.js';
+import { deadlineFor, leftLabel, limitLabel, readLimit, timeLeft } from '../shared/session.js';
 import * as sound from '../shared/sound.js';
 
 const HUES = 8; // .hue-1 to .hue-8 in base.css
 const SPARKS = 6;
 const REPEAT_MS = 110; // a held key prints about nine times a second
+const TICK_MS = 250; // often enough that the last-ten-seconds countdown never skips
 const LIFETIME_MS = 6000; // how long each glyph stays: time enough for a short word
 const FADE_MS = 500;
 const HOLD_MS = 2000; // how long a grown-up holds the button to play again
@@ -45,7 +46,7 @@ function start() {
   body.classList.add('is-started');
   enterFullscreen();
   deadline = deadlineFor(readLimit(), Date.now());
-  ticker = window.setInterval(tick, 1000);
+  ticker = window.setInterval(tick, TICK_MS);
   tick();
 }
 
@@ -58,13 +59,17 @@ function enterFullscreen() {
 
 // ----------------------------------------------------------------- session
 
-// A session lasts 10 minutes, unless the settings page says otherwise. It ends
+// A session lasts 1 minute, unless the settings page says otherwise. It ends
 // by the clock on the wall, because timers slow down in a background tab and
 // stop altogether while a laptop sleeps.
 function tick() {
   const left = timeLeft(deadline, Date.now());
-  if (left > 0) timeLeftLabel.textContent = leftLabel(left);
-  else finish();
+  if (left <= 0) {
+    finish();
+    return;
+  }
+  const text = leftLabel(left);
+  if (timeLeftLabel.textContent !== text) timeLeftLabel.textContent = text;
 }
 
 // Time is up: put everything away and say so. From here the keyboard and
@@ -107,7 +112,7 @@ function letGo() {
 
 // Tell the grown-up on the start screen how long the game will play.
 function showLimit() {
-  limitText.textContent = String(readLimit());
+  limitText.textContent = limitLabel(readLimit());
 }
 
 // ---------------------------------------------------------------- printing

@@ -3,9 +3,10 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 
 import {
-  DEFAULT_LIMIT, LIMITS, deadlineFor, leftLabel, limitFrom, readLimit, saveLimit, timeLeft,
+  DEFAULT_LIMIT, LIMITS, deadlineFor, leftLabel, limitFrom, limitLabel, readLimit, saveLimit, timeLeft,
 } from '../public/shared/session.js';
 
+const SECOND = 1_000;
 const MINUTE = 60_000;
 
 // Enough of sessionStorage for the session module.
@@ -41,8 +42,8 @@ test('a picked session length comes back as minutes', () => {
 });
 
 test('anything else falls back to the default, so there is always a limit', () => {
-  const values = [null, undefined, '', 'forever', '0', '-5', '7', '10.5',
-    '20', '999', 'Infinity', 'NaN', {}, []];
+  const values = [null, undefined, '', 'forever', '0', '-5', '1.5', '7',
+    '10', '15', '999', 'Infinity', 'NaN', {}, []];
   for (const value of values) {
     assert.equal(limitFrom(value), DEFAULT_LIMIT, JSON.stringify(value));
   }
@@ -67,9 +68,9 @@ test('only a real session length is ever kept', () => {
 
 test('when the browser blocks storage the default holds, and saving says it failed', () => {
   assert.equal(readLimit(blocked), DEFAULT_LIMIT);
-  assert.equal(saveLimit('15', blocked), false);
+  assert.equal(saveLimit('5', blocked), false);
   const full = { getItem: () => null, setItem: blocked };
-  assert.equal(saveLimit('15', () => full), false);
+  assert.equal(saveLimit('5', () => full), false);
 });
 
 test('a session ends its number of minutes after it starts', () => {
@@ -87,12 +88,23 @@ test('time left counts down to zero and stops there', () => {
   assert.equal(timeLeft(deadline, deadline + 3 * 60 * MINUTE), 0); // the laptop slept
 });
 
-test('the label rounds up, so it never says 0 while there is time left', () => {
-  assert.equal(leftLabel(10 * MINUTE), '10 min left');
-  assert.equal(leftLabel(10 * MINUTE - 1), '10 min left');
+test('a session length reads in singular or plural minutes', () => {
+  assert.equal(limitLabel(1), '1 minute');
+  assert.equal(limitLabel(2), '2 minutes');
+  assert.equal(limitLabel(5), '5 minutes');
+});
+
+test('the label shows whole minutes until the last ten seconds, then seconds', () => {
+  assert.equal(leftLabel(5 * MINUTE), '5 min left');
+  assert.equal(leftLabel(5 * MINUTE - 1), '5 min left');
   assert.equal(leftLabel(MINUTE + 1), '2 min left');
   assert.equal(leftLabel(MINUTE), '1 min left');
-  assert.equal(leftLabel(1), '1 min left');
+  assert.equal(leftLabel(10 * SECOND + 1), '1 min left');
+  assert.equal(leftLabel(10 * SECOND), '10 sec left');
+  assert.equal(leftLabel(9 * SECOND + 1), '10 sec left');
+  assert.equal(leftLabel(9 * SECOND), '9 sec left');
+  assert.equal(leftLabel(SECOND), '1 sec left');
+  assert.equal(leftLabel(1), '1 sec left');
 });
 
 test('the settings page offers exactly these lengths, with the default picked', async () => {
@@ -101,14 +113,14 @@ test('the settings page offers exactly these lengths, with the default picked', 
   assert.deepEqual(choices.map((choice) => Number(choice[1])), LIMITS);
   const picked = choices.filter((choice) => choice[2]).map((choice) => Number(choice[1]));
   assert.deepEqual(picked, [DEFAULT_LIMIT]);
-  assert.ok(html.includes(`it is ${DEFAULT_LIMIT} minutes again`));
-  assert.ok(html.includes(`games stay at ${DEFAULT_LIMIT} minutes`));
+  assert.ok(html.includes(`it is ${limitLabel(DEFAULT_LIMIT)} again`));
+  assert.ok(html.includes(`games stay at ${limitLabel(DEFAULT_LIMIT)}`));
 });
 
 test('each game states the default on its start screen and offers no choice', async () => {
   for (const game of ['keysmash', 'pairs']) {
     const html = await page(`${game}/index.html`);
-    assert.ok(html.includes(`Plays for <span id="limit">${DEFAULT_LIMIT}</span> minutes.`), game);
+    assert.ok(html.includes(`Plays for <span id="limit">${limitLabel(DEFAULT_LIMIT)}</span>.`), game);
     assert.ok(!html.includes('type="radio"'), game);
   }
 });
