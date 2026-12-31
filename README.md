@@ -77,10 +77,12 @@ in `wrangler.jsonc`.
 
 1. Create `public/<name>/index.html`, with the game's own CSS and JS beside it.
 2. Link `/shared/base.css` for the font, the palette (`--paper`, `--ink`,
-   `--hue-1` to `--hue-8`) and light/dark support.
+   `--hue-1` to `--hue-8`) and light/dark support, and `/shared/game.css` for
+   the Start screen, "All done!" screen and corner controls.
 3. Add a card for it to the list in `public/index.html`.
-4. End the game when the session's time is up. `/shared/session.js` has the
-   limit and the countdown; Keysmash and Pairs show how to use them.
+4. Call `setupShell` from `/shared/shell.js` to wire up Start, full screen,
+   the session timer, sound mute and hold-to-play-again; Keysmash and Pairs
+   show how to use it.
 5. For sound, `/shared/sound.js` is a small synth that plays soft notes.
 
 ## Credits

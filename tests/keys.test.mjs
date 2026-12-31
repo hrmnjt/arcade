@@ -71,9 +71,13 @@ test('without a key position, the character picks the note', () => {
   assert.notEqual(noteFor('', 'k'), noteFor('', 'l'));
 });
 
-test('the drawn marks have their symbols in the page', async () => {
+test('the page has what keysmash.js looks for', async () => {
   const { readFile } = await import('node:fs/promises');
   const html = await readFile(new URL('../public/keysmash/index.html', import.meta.url), 'utf8');
+  const script = await readFile(new URL('../public/keysmash/keysmash.js', import.meta.url), 'utf8');
+  const ids = [...script.matchAll(/getElementById\('([^']+)'\)/g)].map((match) => match[1]);
+  assert.ok(ids.length >= 4);
+  for (const id of ids) assert.ok(html.includes(`id="${id}"`), `no element with id "${id}"`);
   for (const mark of ['return', 'dot']) {
     assert.ok(html.includes(`id="mark-${mark}"`), `missing symbol for ${mark}`);
   }
