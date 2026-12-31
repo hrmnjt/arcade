@@ -1,0 +1,203 @@
+:root {
+  /* Room along the top for the grown-up controls. */
+  --bar: 3.75rem;
+}
+
+/* --------------------------------------------------------------- controls */
+
+.mode-toggle {
+  width: auto;
+  padding-inline: 0.9rem;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.mode-face {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.mode-toggle svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* ------------------------------------------------------------------ stage */
+
+.stage {
+  --lift: clamp(0.35rem, 1.1vmin, 0.6rem);
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding:
+    calc(var(--bar) + var(--gutter) + env(safe-area-inset-top, 0px))
+    calc(var(--gutter) + env(safe-area-inset-right, 0px))
+    calc(var(--gutter) + env(safe-area-inset-bottom, 0px))
+    calc(var(--gutter) + env(safe-area-inset-left, 0px));
+  cursor: pointer;
+}
+
+.deck {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+/* The big flashcard. Landscape places the letter beside the picture and word;
+   portrait stacks them so both stay huge on a phone. */
+.tile {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  justify-items: center;
+  column-gap: clamp(1rem, 4vw, 3rem);
+  row-gap: clamp(0.5rem, 2vmin, 1.25rem);
+  width: min(100%, 50rem);
+  height: min(100%, 31rem);
+  padding:
+    clamp(1.25rem, 4vmin, 2.75rem)
+    clamp(1.25rem, 4.5vmin, 3rem)
+    clamp(1rem, 3vmin, 1.75rem);
+  border: clamp(3px, 0.5vmin, 4px) solid var(--ink);
+  border-radius: clamp(1.75rem, 5vmin, 3rem);
+  background: var(--card);
+  box-shadow: 0 var(--lift) 0 var(--ink);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: translate 0.14s, box-shadow 0.14s;
+}
+
+@media (hover: hover) {
+  .tile:hover {
+    translate: 0 -0.14rem;
+    box-shadow: 0 calc(var(--lift) + 0.14rem) 0 var(--ink);
+  }
+}
+
+.tile:active {
+  translate: 0 calc(var(--lift) * 0.7);
+  box-shadow: 0 calc(var(--lift) * 0.3) 0 var(--ink);
+}
+
+.tile:focus-visible {
+  outline: 4px solid var(--hue-6);
+  outline-offset: 6px;
+}
+
+.letter {
+  display: grid;
+  place-items: center;
+  font-size: clamp(7rem, 32vmin, 17rem);
+  font-weight: 700;
+  line-height: 0.9;
+  text-shadow: 0 0.05em 0 var(--depth);
+  transform: rotate(var(--tilt, -3deg));
+}
+
+.showcase {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: clamp(0.5rem, 2.5vmin, 1.4rem);
+  min-width: 0;
+  text-align: center;
+}
+
+.picture {
+  display: block;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: clamp(5rem, 22vmin, 11.5rem);
+  line-height: 1.05;
+}
+
+.word {
+  display: block;
+  font-size: clamp(1.85rem, 6.2vmin, 3.6rem);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+/* The picture dots sit along the bottom so a player can see each letter has
+   a few different pictures to discover. */
+.dots {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+}
+
+.dot {
+  width: clamp(0.5rem, 1.4vmin, 0.7rem);
+  height: clamp(0.5rem, 1.4vmin, 0.7rem);
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--muted) 32%, transparent);
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.dot.is-current {
+  background: currentColor;
+  transform: scale(1.25);
+}
+
+/* ----------------------------------------------------------------- sparks */
+
+.fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.spark {
+  position: absolute;
+  width: clamp(0.65rem, 2vmin, 1.1rem);
+  height: clamp(0.65rem, 2vmin, 1.1rem);
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+}
+
+/* --------------------------------------------------------------- portrait */
+
+@media (max-aspect-ratio: 1 / 1), (max-width: 38rem) {
+  .tile {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1.15fr auto;
+    row-gap: clamp(0.5rem, 2.5vmin, 1.5rem);
+    width: min(100%, 27rem);
+    height: min(100%, 36rem);
+  }
+
+  .letter {
+    font-size: clamp(7.5rem, 34vmin, 12.5rem);
+  }
+
+  .picture {
+    font-size: clamp(6rem, 28vmin, 10.5rem);
+  }
+
+  .word {
+    font-size: clamp(2rem, 8.5vmin, 3.2rem);
+  }
+}
+
+/* ---------------------------------------------------------- reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .tile,
+  .dot {
+    transition: none;
+  }
+}
