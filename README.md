@@ -1,6 +1,6 @@
 # arcade
 
-Little games for little hands, at [games.hrmnjt.dev](https://games.hrmnjt.dev).
+Little games for little hands, at [arcade.hrmnjt.dev](https://arcade.hrmnjt.dev).
 
 A plain static site: no build step, no dependencies and nothing from third
 parties. Everything that gets served is in `public/`, one folder per game.

@@ -11,7 +11,7 @@ alike.
    deploy. That is the `Test` check.
 3. Merge once `Test` is green.
 4. Cloudflare Workers Builds picks up the new `main`, runs the tests again and
-   deploys to games.hrmnjt.dev.
+   deploys to arcade.hrmnjt.dev.
 
 Production is always exactly what is on `main`, so don't run `wrangler deploy`
 by hand.
